@@ -127,6 +127,7 @@ export default function Invitation({ token }) {
         <button class={'envelope' + (phase === 'opening' ? ' open' : '')} onClick={openEnvelope} aria-label="Abrir sobre">
           <span class="pocket" />
           <span class="flap" />
+          <span class="env-flower" aria-hidden="true" />
           <span class="seal">{initials}</span>
         </button>
         <p class="muted">Toca el sello para abrir</p>
