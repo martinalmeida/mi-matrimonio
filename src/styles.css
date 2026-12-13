@@ -13,11 +13,8 @@
   --sage:#E7EFE9;
   --serif:'Fraunces',Georgia,serif;
   --sans:'Instrument Sans',system-ui,sans-serif;
-  /* esquinas florales, generadas a partir de un mismo trazo girado */
-  --fl-tl:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MiA3MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQzg5QkEyIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CjxwYXRoIGQ9Ik0zIDMyQzMgMTYgMTYgMyAzMiAzIiBvcGFjaXR5PSIuNSIvPgo8cGF0aCBkPSJNNyAzOEM3IDIxIDIxIDcgMzggNyIgb3BhY2l0eT0iLjI4Ii8+CjxwYXRoIGQ9Ik03IDQ2QzE4IDQyIDI4IDMyIDMyIDIwIiBvcGFjaXR5PSIuNzUiLz4KPHBhdGggZD0iTTExIDQ1QzYuNSA0NCAzLjUgNDAgNCAzNS41IDggMzcgMTAuNSA0MC41IDExIDQ1WiIgZmlsbD0iI0VGRENERSIgc3Ryb2tlPSJub25lIiBvcGFjaXR5PSIuOSIvPgo8cGF0aCBkPSJNMTcgMzlDMTUuNSAzNCAxNyAzMCAyMC41IDI3LjUgMjIgMzIgMjAuNSAzNiAxNyAzOVoiIGZpbGw9IiNFRkRDREUiIHN0cm9rZT0ibm9uZSIgb3BhY2l0eT0iLjkiLz4KPHBhdGggZD0iTTI0IDMwQzIwLjUgMjggMTkgMjQgMTkuNSAyMCAyMyAyMS41IDI0LjUgMjUuNSAyNCAzMFoiIGZpbGw9IiNGNEU2RTciIHN0cm9rZT0ibm9uZSIgb3BhY2l0eT0iLjk1Ii8+CjxwYXRoIGQ9Ik0zNCAxMC40YTYuNiA2LjYgMCAxIDAgNi42IDYuNiIgb3BhY2l0eT0iLjg1Ii8+CjxwYXRoIGQ9Ik0zNCAxMy4yYTMuOCAzLjggMCAxIDAgMy44IDMuOCIgb3BhY2l0eT0iLjciLz4KPHBhdGggZD0iTTM0IDE2YTEuNCAxLjQgMCAxIDAgMS40IDEuNCIgb3BhY2l0eT0iLjkiLz4KPHBhdGggZD0iTTQ1LjUgMTAuNWMyIC41IDMgMi4zIDIuNiA0LjMtMi0uNi0zLTIuNC0yLjYtNC4zWiIgZmlsbD0iI0VGRENERSIgc3Ryb2tlPSJub25lIiBvcGFjaXR5PSIuOSIvPgo8Y2lyY2xlIGN4PSIxNSIgY3k9IjI2IiByPSIxIiBmaWxsPSIjQzg5QkEyIiBzdHJva2U9Im5vbmUiLz4KPGNpcmNsZSBjeD0iMjcuNSIgY3k9IjEyLjUiIHI9Ii45IiBmaWxsPSIjQzg5QkEyIiBzdHJva2U9Im5vbmUiLz4KPGNpcmNsZSBjeD0iNDEiIGN5PSIyMi41IiByPSIuOCIgZmlsbD0iI0M4OUJBMiIgc3Ryb2tlPSJub25lIi8+Cjwvc3ZnPg==");
-  --fl-tr:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MiA3MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQzg5QkEyIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGcgdHJhbnNmb3JtPSJyb3RhdGUoOTAgMzYgMzYpIj4KPHBhdGggZD0iTTMgMzJDMyAxNiAxNiAzIDMyIDMiIG9wYWNpdHk9Ii41Ii8+CjxwYXRoIGQ9Ik03IDM4QzcgMjEgMjEgNyAzOCA3IiBvcGFjaXR5PSIuMjgiLz4KPHBhdGggZD0iTTcgNDZDMTggNDIgMjggMzIgMzIgMjAiIG9wYWNpdHk9Ii43NSIvPgo8cGF0aCBkPSJNMTEgNDVDNi41IDQ0IDMuNSA0MCA0IDM1LjUgOCAzNyAxMC41IDQwLjUgMTEgNDVaIiBmaWxsPSIjRUZEQ0RFIiBzdHJva2U9Im5vbmUiIG9wYWNpdHk9Ii45Ii8+CjxwYXRoIGQ9Ik0xNyAzOUMxNS41IDM0IDE3IDMwIDIwLjUgMjcuNSAyMiAzMiAyMC41IDM2IDE3IDM5WiIgZmlsbD0iI0VGRENERSIgc3Ryb2tlPSJub25lIiBvcGFjaXR5PSIuOSIvPgo8cGF0aCBkPSJNMjQgMzBDMjAuNSAyOCAxOSAyNCAxOS41IDIwIDIzIDIxLjUgMjQuNSAyNS41IDI0IDMwWiIgZmlsbD0iI0Y0RTZFNyIgc3Ryb2tlPSJub25lIiBvcGFjaXR5PSIuOTUiLz4KPHBhdGggZD0iTTM0IDEwLjRhNi42IDYuNiAwIDEgMCA2LjYgNi42IiBvcGFjaXR5PSIuODUiLz4KPHBhdGggZD0iTTM0IDEzLjJhMy44IDMuOCAwIDEgMCAzLjggMy44IiBvcGFjaXR5PSIuNyIvPgo8cGF0aCBkPSJNMzQgMTZhMS40IDEuNCAwIDEgMCAxLjQgMS40IiBvcGFjaXR5PSIuOSIvPgo8cGF0aCBkPSJNNDUuNSAxMC41YzIgLjUgMyAyLjMgMi42IDQuMy0yLS42LTMtMi40LTIuNi00LjNaIiBmaWxsPSIjRUZEQ0RFIiBzdHJva2U9Im5vbmUiIG9wYWNpdHk9Ii45Ii8+CjxjaXJjbGUgY3g9IjE1IiBjeT0iMjYiIHI9IjEiIGZpbGw9IiNDODlCQTIiIHN0cm9rZT0ibm9uZSIvPgo8Y2lyY2xlIGN4PSIyNy41IiBjeT0iMTIuNSIgcj0iLjkiIGZpbGw9IiNDODlCQTIiIHN0cm9rZT0ibm9uZSIvPgo8Y2lyY2xlIGN4PSI0MSIgY3k9IjIyLjUiIHI9Ii44IiBmaWxsPSIjQzg5QkEyIiBzdHJva2U9Im5vbmUiLz4KPC9nPjwvc3ZnPg==");
-  --fl-br:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MiA3MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQzg5QkEyIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGcgdHJhbnNmb3JtPSJyb3RhdGUoMTgwIDM2IDM2KSI+CjxwYXRoIGQ9Ik0zIDMyQzMgMTYgMTYgMyAzMiAzIiBvcGFjaXR5PSIuNSIvPgo8cGF0aCBkPSJNNyAzOEM3IDIxIDIxIDcgMzggNyIgb3BhY2l0eT0iLjI4Ii8+CjxwYXRoIGQ9Ik03IDQ2QzE4IDQyIDI4IDMyIDMyIDIwIiBvcGFjaXR5PSIuNzUiLz4KPHBhdGggZD0iTTExIDQ1QzYuNSA0NCAzLjUgNDAgNCAzNS41IDggMzcgMTAuNSA0MC41IDExIDQ1WiIgZmlsbD0iI0VGRENERSIgc3Ryb2tlPSJub25lIiBvcGFjaXR5PSIuOSIvPgo8cGF0aCBkPSJNMTcgMzlDMTUuNSAzNCAxNyAzMCAyMC41IDI3LjUgMjIgMzIgMjAuNSAzNiAxNyAzOVoiIGZpbGw9IiNFRkRDREUiIHN0cm9rZT0ibm9uZSIgb3BhY2l0eT0iLjkiLz4KPHBhdGggZD0iTTI0IDMwQzIwLjUgMjggMTkgMjQgMTkuNSAyMCAyMyAyMS41IDI0LjUgMjUuNSAyNCAzMFoiIGZpbGw9IiNGNEU2RTciIHN0cm9rZT0ibm9uZSIgb3BhY2l0eT0iLjk1Ii8+CjxwYXRoIGQ9Ik0zNCAxMC40YTYuNiA2LjYgMCAxIDAgNi42IDYuNiIgb3BhY2l0eT0iLjg1Ii8+CjxwYXRoIGQ9Ik0zNCAxMy4yYTMuOCAzLjggMCAxIDAgMy44IDMuOCIgb3BhY2l0eT0iLjciLz4KPHBhdGggZD0iTTM0IDE2YTEuNCAxLjQgMCAxIDAgMS40IDEuNCIgb3BhY2l0eT0iLjkiLz4KPHBhdGggZD0iTTQ1LjUgMTAuNWMyIC41IDMgMi4zIDIuNiA0LjMtMi0uNi0zLTIuNC0yLjYtNC4zWiIgZmlsbD0iI0VGRENERSIgc3Ryb2tlPSJub25lIiBvcGFjaXR5PSIuOSIvPgo8Y2lyY2xlIGN4PSIxNSIgY3k9IjI2IiByPSIxIiBmaWxsPSIjQzg5QkEyIiBzdHJva2U9Im5vbmUiLz4KPGNpcmNsZSBjeD0iMjcuNSIgY3k9IjEyLjUiIHI9Ii45IiBmaWxsPSIjQzg5QkEyIiBzdHJva2U9Im5vbmUiLz4KPGNpcmNsZSBjeD0iNDEiIGN5PSIyMi41IiByPSIuOCIgZmlsbD0iI0M4OUJBMiIgc3Ryb2tlPSJub25lIi8+CjwvZz48L3N2Zz4=");
-  --fl-bl:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MiA3MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQzg5QkEyIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGcgdHJhbnNmb3JtPSJyb3RhdGUoMjcwIDM2IDM2KSI+CjxwYXRoIGQ9Ik0zIDMyQzMgMTYgMTYgMyAzMiAzIiBvcGFjaXR5PSIuNSIvPgo8cGF0aCBkPSJNNyAzOEM3IDIxIDIxIDcgMzggNyIgb3BhY2l0eT0iLjI4Ii8+CjxwYXRoIGQ9Ik03IDQ2QzE4IDQyIDI4IDMyIDMyIDIwIiBvcGFjaXR5PSIuNzUiLz4KPHBhdGggZD0iTTExIDQ1QzYuNSA0NCAzLjUgNDAgNCAzNS41IDggMzcgMTAuNSA0MC41IDExIDQ1WiIgZmlsbD0iI0VGRENERSIgc3Ryb2tlPSJub25lIiBvcGFjaXR5PSIuOSIvPgo8cGF0aCBkPSJNMTcgMzlDMTUuNSAzNCAxNyAzMCAyMC41IDI3LjUgMjIgMzIgMjAuNSAzNiAxNyAzOVoiIGZpbGw9IiNFRkRDREUiIHN0cm9rZT0ibm9uZSIgb3BhY2l0eT0iLjkiLz4KPHBhdGggZD0iTTI0IDMwQzIwLjUgMjggMTkgMjQgMTkuNSAyMCAyMyAyMS41IDI0LjUgMjUuNSAyNCAzMFoiIGZpbGw9IiNGNEU2RTciIHN0cm9rZT0ibm9uZSIgb3BhY2l0eT0iLjk1Ii8+CjxwYXRoIGQ9Ik0zNCAxMC40YTYuNiA2LjYgMCAxIDAgNi42IDYuNiIgb3BhY2l0eT0iLjg1Ii8+CjxwYXRoIGQ9Ik0zNCAxMy4yYTMuOCAzLjggMCAxIDAgMy44IDMuOCIgb3BhY2l0eT0iLjciLz4KPHBhdGggZD0iTTM0IDE2YTEuNCAxLjQgMCAxIDAgMS40IDEuNCIgb3BhY2l0eT0iLjkiLz4KPHBhdGggZD0iTTQ1LjUgMTAuNWMyIC41IDMgMi4zIDIuNiA0LjMtMi0uNi0zLTIuNC0yLjYtNC4zWiIgZmlsbD0iI0VGRENERSIgc3Ryb2tlPSJub25lIiBvcGFjaXR5PSIuOSIvPgo8Y2lyY2xlIGN4PSIxNSIgY3k9IjI2IiByPSIxIiBmaWxsPSIjQzg5QkEyIiBzdHJva2U9Im5vbmUiLz4KPGNpcmNsZSBjeD0iMjcuNSIgY3k9IjEyLjUiIHI9Ii45IiBmaWxsPSIjQzg5QkEyIiBzdHJva2U9Im5vbmUiLz4KPGNpcmNsZSBjeD0iNDEiIGN5PSIyMi41IiByPSIuOCIgZmlsbD0iI0M4OUJBMiIgc3Ryb2tlPSJub25lIi8+CjwvZz48L3N2Zz4=");
+  /* rosa con anillos, solo en dos esquinas */
+  --flower:url('./assets/images/elegant-arrangement-of-cream-rose-and-golden-wedding-rings-on-transparent-setting-png.webp');
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -54,16 +51,18 @@ a{color:var(--green)}
 .link:hover{border-bottom-color:var(--wax)}
 
 /* tarjetas con esquinas florales */
-.card{position:relative;background-color:var(--paper);border:1px solid var(--line);border-radius:12px;padding:28px 22px;width:100%;
-  background-image:var(--fl-tl),var(--fl-tr),var(--fl-br),var(--fl-bl);
-  background-position:left top,right top,right bottom,left bottom;
-  background-size:64px 64px;background-repeat:no-repeat;
+.card{position:relative;isolation:isolate;overflow:hidden;background-color:var(--paper);border:1px solid var(--line);border-radius:12px;padding:28px 22px;width:100%;
   box-shadow:0 12px 32px rgba(120,88,82,.07),0 1px 2px rgba(120,88,82,.05)}
-.card.form{background-image:none}
-.stage{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;
-  background-image:var(--fl-tl),var(--fl-tr),var(--fl-br),var(--fl-bl);
-  background-position:left top,right top,right bottom,left bottom;
-  background-size:120px 120px;background-repeat:no-repeat}
+.card::before,.card::after{content:"";position:absolute;width:90px;height:90px;pointer-events:none;z-index:-1;
+  background:var(--flower) center/contain no-repeat;opacity:.9}
+.card::before{top:-15px;right:-15px}
+.card::after{bottom:-15px;left:-15px;transform:scaleX(-1)}
+.card.form::before,.card.form::after{display:none}
+.stage{position:relative;isolation:isolate;overflow:hidden;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px}
+.stage::before,.stage::after{content:"";position:absolute;width:148px;height:148px;pointer-events:none;z-index:-1;
+  background:var(--flower) center/contain no-repeat;opacity:.9}
+.stage::before{top:-22px;right:-22px}
+.stage::after{bottom:-22px;left:-22px;transform:scaleX(-1)}
 .narrow{max-width:360px}
 input,select,textarea{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--rose);box-shadow:0 0 0 3px rgba(200,155,162,.18)}
@@ -87,8 +86,7 @@ h1 em{display:block;font-size:1.3rem;color:var(--brass);margin:2px 0;font-style:
 .sec{text-align:center;margin:52px 0 18px}
 .sec::after{content:"";display:block;width:56px;height:1px;margin:12px auto 0;background:linear-gradient(90deg,transparent,var(--rose),transparent)}
 .notes{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
-.note{margin:0;background-color:#FDF7F6;border:1px solid #F1E3E1;border-left:3px solid var(--rose);border-radius:3px;padding:16px 18px;
-  background-image:var(--fl-tr);background-position:right top;background-size:46px 46px;background-repeat:no-repeat}
+.note{margin:0;background-color:#FDF7F6;border:1px solid #F1E3E1;border-left:3px solid var(--rose);border-radius:3px;padding:16px 18px}
 .note p{font:300 1.2rem/1.35 var(--serif);margin:0 0 8px}
 .note footer{font-size:.85rem;color:var(--muted)}
 .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 10px 26px rgba(85,110,98,.35)}
