@@ -111,7 +111,7 @@ function Guests() {
             <div class="muted small-t">{g.companion_name ? `Con ${g.companion_name} (${g.companion_relation})` : 'Sin acompañante'}{g.phone ? `, ${prettyPhone(g.phone)}` : ''}</div>
           </div>
           <div class="acts">
-            <a class="btn sm" href={wa(g)} target="_blank" rel="noopener">WhatsApp</a>
+            {g.phone && <a class="btn sm" href={wa(g)} target="_blank" rel="noopener">WhatsApp</a>}
             <button class="btn ghost sm" onClick={() => copy(g)}>{copied === g.id ? 'Copiado' : 'Copiar enlace'}</button>
             <a class="btn ghost sm" href={url(g)} target="_blank" rel="noopener">Ver</a>
             <button class="btn ghost sm" onClick={() => { setEdit(g.id); setF({ name: g.name, phone: localPhone(g.phone) }); scrollTo(0, 0); }}>Editar</button>

@@ -10,6 +10,7 @@ export default function Camera({ guest, token, onClose, onSaved }) {
   const video = useRef();
   const stream = useRef();
   const file = useRef();
+  const shotRef = useRef(null);
   const [facing, setFacing] = useState('environment');
   const [shot, setShot] = useState(null);
   const [err, setErr] = useState('');
@@ -17,6 +18,7 @@ export default function Camera({ guest, token, onClose, onSaved }) {
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState(false);
   const [sent, setSent] = useState(0);
+  const [fileErr, setFileErr] = useState(false);
 
   const stop = () => {
     stream.current?.getTracks().forEach((t) => t.stop());
@@ -46,6 +48,20 @@ export default function Camera({ guest, token, onClose, onSaved }) {
     return () => { dead = true; stop(); };
   }, [facing]);
 
+  const putShot = (b) => {
+    if (!b) return;
+    if (shotRef.current) URL.revokeObjectURL(shotRef.current.url);
+    const s = { blob: b, url: URL.createObjectURL(b) };
+    shotRef.current = s;
+    setShot(s);
+  };
+
+  // Libera la vista previa al desmontar.
+  useEffect(() => () => {
+    if (shotRef.current) URL.revokeObjectURL(shotRef.current.url);
+    shotRef.current = null;
+  }, []);
+
   const snap = () => {
     const v = video.current;
     if (!v?.videoWidth) return;
@@ -56,11 +72,12 @@ export default function Camera({ guest, token, onClose, onSaved }) {
     c.width = Math.round(v.videoWidth * k);
     c.height = Math.round(v.videoHeight * k);
     c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-    c.toBlob((b) => setShot({ blob: b, url: URL.createObjectURL(b) }), 'image/jpeg', 0.82);
+    c.toBlob(putShot, 'image/jpeg', 0.82);
   };
 
   const discard = () => {
-    URL.revokeObjectURL(shot.url);
+    if (shotRef.current) URL.revokeObjectURL(shotRef.current.url);
+    shotRef.current = null;
     setShot(null);
     setSaveErr(false);
   };
@@ -92,8 +109,12 @@ export default function Camera({ guest, token, onClose, onSaved }) {
     const f = e.target.files[0];
     e.target.value = '';
     if (!f) return;
-    const b = await compress(f);
-    setShot({ blob: b, url: URL.createObjectURL(b) });
+    setFileErr(false);
+    try {
+      putShot(await compress(f));
+    } catch {
+      setFileErr(true);
+    }
   };
 
   const noCam = err && !shot;
@@ -125,6 +146,7 @@ export default function Camera({ guest, token, onClose, onSaved }) {
       <input ref={file} type="file" accept="image/*" capture="environment" hidden onChange={pick} />
 
       {saveErr && <p class="save-err">No se pudo enviar. Revisa tu conexión y vuelve a tocar Guardar.</p>}
+      {fileErr && <p class="save-err">Ese archivo no se pudo leer. Prueba con otra foto.</p>}
 
       <div class="bar">
         {shot ? (

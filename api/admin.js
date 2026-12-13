@@ -36,7 +36,12 @@ export default async function handler(req, res) {
   if (!db || !/^\d{4}$/.test(ADMIN_PIN || '') || !SESSION_SECRET)
     return res.status(500).json({ error: 'Servidor sin configurar (revisa las variables de entorno).' });
 
-  const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+  let b;
+  try {
+    b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+  } catch {
+    return res.status(400).json({ error: 'JSON inválido' });
+  }
   const { action } = b;
 
   try {

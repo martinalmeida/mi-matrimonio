@@ -49,7 +49,11 @@ export default function Album() {
   const load = async (from) => {
     const { data } = await supabase.from('photos').select('id,author,path,created_at').order('created_at', { ascending: false }).range(from, from + PAGE - 1);
     const rows = data || [];
-    setPhotos((p) => (from ? [...p, ...rows] : rows));
+    setPhotos((p) => {
+      if (!from) return rows;
+      const seen = new Set(p.map((x) => x.id));
+      return [...p, ...rows.filter((r) => !seen.has(r.id))];
+    });
     setMore(rows.length === PAGE);
     setReady(true);
   };
