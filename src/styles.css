@@ -21,6 +21,7 @@ a{color:var(--green)}
 :focus-visible{outline:2px solid var(--wax);outline-offset:2px}
 .muted{color:var(--muted)} .small{font-size:.9rem;color:var(--muted);margin:0}
 .small-t{font-size:.82rem;color:var(--muted)} .center{text-align:center} .top-gap{margin-top:14px}
+.regalos{font-size:.76rem;line-height:1.55;color:var(--muted);margin:0}
 .wrap{max-width:1000px;margin:0 auto;padding:0 16px}
 .ok{color:var(--green)} .err{color:var(--wax)}
 .empty{text-align:center;color:var(--muted);padding:40px 12px}
