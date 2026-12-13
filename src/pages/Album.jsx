@@ -6,13 +6,45 @@ import { CamIcon } from '../components/icons.jsx';
 
 const PAGE = 48;
 
+const extOf = (path) => (String(path).match(/\.(jpe?g|png|webp)$/i) || [])[1] || 'jpg';
+const slug = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
+
+async function savePhoto(p) {
+  const url = photoUrl(p.path);
+  const name = `boda-${slug(p.author) || 'foto'}-${p.id.slice(0, 8)}.${extOf(p.path)}`;
+  try {
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error('fetch');
+    const blob = await r.blob();
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 5000);
+  } catch {
+    window.open(url, '_blank', 'noopener');
+  }
+}
+
 export default function Album() {
   const [photos, setPhotos] = useState([]);
   const [msgs, setMsgs] = useState([]);
   const [more, setMore] = useState(false);
-  const [big, setBig] = useState(null);
+  const [openId, setOpenId] = useState(null);
+  const [touchX, setTouchX] = useState(null);
   const [ready, setReady] = useState(false);
   const token = localStorage.getItem('boda_token');
+
+  const openIdx = photos.findIndex((p) => p.id === openId);
+  const photo = openIdx >= 0 ? photos[openIdx] : null;
+
+  const step = (d) => {
+    if (openIdx < 0 || photos.length < 2) return;
+    setOpenId(photos[(openIdx + d + photos.length) % photos.length].id);
+  };
 
   const load = async (from) => {
     const { data } = await supabase.from('photos').select('id,author,path,created_at').order('created_at', { ascending: false }).range(from, from + PAGE - 1);
@@ -35,6 +67,28 @@ export default function Album() {
     return () => supabase.removeChannel(ch);
   }, []);
 
+  // Teclado y bloqueo del scroll mientras la foto está abierta.
+  useEffect(() => {
+    if (openIdx < 0) return;
+    // Precarga vecinas para que el paso sea instantáneo.
+    [1, -1].forEach((d) => {
+      const n = photos[(openIdx + d + photos.length) % photos.length];
+      if (n && photos.length > 1) new Image().src = photoUrl(n.path);
+    });
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpenId(null);
+      else if (e.key === 'ArrowRight') step(1);
+      else if (e.key === 'ArrowLeft') step(-1);
+    };
+    addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [openId, photos]);
+
   return (
     <div class="wrap album">
       <header class="hero">
@@ -53,7 +107,7 @@ export default function Album() {
 
       <div class="masonry">
         {photos.map((p) => (
-          <figure class="print" key={p.id} onClick={() => setBig(p)}>
+          <figure class="print" key={p.id} onClick={() => setOpenId(p.id)}>
             <img src={photoUrl(p.path)} alt={`Foto de ${p.author}`} loading="lazy" decoding="async" />
             <figcaption>{p.author}</figcaption>
           </figure>
@@ -79,10 +133,33 @@ export default function Album() {
         <a class="btn fab" href={`/i/${token}`} onClick={link(`/i/${token}`)}><CamIcon /> Tomar foto</a>
       )}
 
-      {big && (
-        <div class="lightbox" onClick={() => setBig(null)}>
-          <img src={photoUrl(big.path)} alt={`Foto de ${big.author}`} />
-          <p>{big.author}</p>
+      {photo && (
+        <div
+          class="lightbox"
+          onClick={() => setOpenId(null)}
+          onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchX === null) return;
+            const dx = e.changedTouches[0].clientX - touchX;
+            setTouchX(null);
+            if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
+          }}
+        >
+          <button class="lb-x" onClick={() => setOpenId(null)} aria-label="Cerrar">×</button>
+          {photos.length > 1 && (
+            <button class="lb-arrow prev" onClick={(e) => { e.stopPropagation(); step(-1); }} aria-label="Foto anterior">‹</button>
+          )}
+          <figure class="lb-fig" onClick={(e) => e.stopPropagation()}>
+            <img src={photoUrl(photo.path)} alt={`Foto de ${photo.author}`} />
+            <figcaption>
+              <span>{photo.author}</span>
+              <button class="btn ghost sm lb-dl" onClick={() => savePhoto(photo)}>Descargar</button>
+            </figcaption>
+          </figure>
+          {photos.length > 1 && (
+            <button class="lb-arrow next" onClick={(e) => { e.stopPropagation(); step(1); }} aria-label="Foto siguiente">›</button>
+          )}
+          {photos.length > 1 && <p class="lb-count">{openIdx + 1} / {photos.length}</p>}
         </div>
       )}
       <footer class="foot">Hecho con las fotos de todos los que nos quieren.</footer>
