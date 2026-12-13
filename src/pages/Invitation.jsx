@@ -84,18 +84,23 @@ function Rsvp({ token, guest, onDone }) {
 export default function Invitation({ token }) {
   const [g, setG] = useState(null);
   const [bad, setBad] = useState(false);
+  const [err, setErr] = useState(false);
   const [phase, setPhase] = useState('closed');
   const [cam, setCam] = useState(false);
   const [shots, setShots] = useState(0);
 
-  useEffect(() => {
-    supabase.rpc('get_invitation', { p_token: token }).then(({ data }) => {
+  const load = () => {
+    setErr(false);
+    supabase.rpc('get_invitation', { p_token: token }).then(({ data, error }) => {
+      if (error) return setErr(true);
       const r = data && data[0];
       if (!r) return setBad(true);
       setG(r);
       localStorage.setItem('boda_token', token);
     });
-  }, [token]);
+  };
+
+  useEffect(load, [token]);
 
   const openEnvelope = () => {
     if (phase !== 'closed') return;
@@ -103,6 +108,15 @@ export default function Invitation({ token }) {
     setTimeout(() => setPhase('open'), 1100);
   };
 
+  if (err) return (
+    <div class="stage">
+      <div class="card center">
+        <h2>No pudimos abrir tu invitación</h2>
+        <p class="muted">Revisa tu conexión e inténtalo otra vez. Tu enlace sigue siendo válido.</p>
+        <button class="btn" onClick={load}>Reintentar</button>
+      </div>
+    </div>
+  );
   if (bad) return <div class="stage"><div class="card center"><h2>Esta invitación no es válida</h2><p class="muted">Revisa que el enlace esté completo o pídelo de nuevo a los novios.</p></div></div>;
   if (!g) return <div class="stage"><p class="muted">Cargando tu invitación…</p></div>;
 

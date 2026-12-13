@@ -3,6 +3,10 @@ import { admin } from '../lib/api.js';
 import { photoUrl } from '../lib/supabase.js';
 import { EVENT as E } from '../config.js';
 
+// Dominio público para los enlaces de invitación. Evita que se generen sobre una URL de
+// preview o localhost, que cambian con cada despliegue.
+const SITE = (import.meta.env.VITE_PUBLIC_URL || location.origin).replace(/\/+$/, '');
+
 function Login({ onOk }) {
   const [pin, setPin] = useState('');
   const [err, setErr] = useState('');
@@ -68,7 +72,7 @@ function Guests() {
     setEdit(null);
     load();
   };
-  const url = (g) => `${location.origin}/i/${g.token}`;
+  const url = (g) => `${SITE}/i/${g.token}`;
   const wa = (g) => {
     const t = encodeURIComponent(`Hola ${g.name}, ${E.novios.join(' y ')} te invitan a su boda. Abre tu invitación personal aquí: ${url(g)}`);
     return `https://wa.me/${waNumber(g.phone)}?text=${t}`;
@@ -98,6 +102,7 @@ function Guests() {
           {edit && <button class="btn ghost" type="button" onClick={() => { setEdit(null); setF(empty); }}>Cancelar</button>}
         </div>
       </form>
+      <p class="muted small-t">Los enlaces de invitación apuntan a {SITE}.</p>
       {rows.length === 0 && <p class="empty">Agrega tu primer invitado para generar su invitación.</p>}
       {rows.map((g) => (
         <div class="row" key={g.id}>

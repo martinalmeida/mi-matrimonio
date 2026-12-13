@@ -43,6 +43,7 @@ Sube el repo a GitHub, impórtalo en Vercel (detecta Vite solo) y agrega las var
 La integración de Supabase crea variables con otros nombres (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `NEXT_PUBLIC_*`), pero Vite solo inyecta en el navegador las que empiezan por `VITE_`. Hay que **añadirlas a mano** en Settings > Environment Variables (Production y Preview):
 
 ```
+VITE_PUBLIC_URL        = https://<tu-dominio>
 VITE_SUPABASE_URL      = https://<ref>.supabase.co
 VITE_SUPABASE_ANON_KEY = <llave anon / publishable>
 ADMIN_PIN              = <4 dígitos>
@@ -50,6 +51,10 @@ SESSION_SECRET         = <openssl rand -base64 32>
 ```
 
 `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` ya las pone la integración. Después hay que **Redeploy** sin caché: cambiar una `VITE_*` no afecta builds existentes.
+
+`VITE_PUBLIC_URL` fija el dominio de los enlaces de invitación. Sin ella se usa el origen desde el que abras `/admin`, así que si lo abres en una URL de preview los enlaces nacerán apuntando a esa preview y dejarán de funcionar cuando cambie. El panel muestra siempre a qué dominio apuntan.
+
+El cron diario `/api/ping` mantiene despierto el proyecto gratis de Supabase, que se pausa tras una semana sin actividad.
 
 Dos síntomas típicos:
 - Pantalla en blanco con `Uncaught Error: supabaseUrl is required` → faltan las `VITE_*` o no se redesplegó.
