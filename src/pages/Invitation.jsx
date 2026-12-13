@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { supabase } from '../lib/supabase.js';
 import { EVENT as E } from '../config.js';
 import Camera from '../components/Camera.jsx';
 import { link } from '../lib/nav.js';
 import { CamIcon } from '../components/icons.jsx';
+import music from '../assets/music/dios-bendiga-nuestro-amor.mp3';
 
 const initials = E.novios.map((n) => n[0]).join('');
 
@@ -88,6 +89,22 @@ export default function Invitation({ token }) {
   const [phase, setPhase] = useState('closed');
   const [cam, setCam] = useState(false);
   const [shots, setShots] = useState(0);
+  const audio = useRef(null);
+
+  // La música se prepara al abrir la invitación y arranca con el toque del sobre
+  // (ese gesto es lo que permite el autoplay en móviles).
+  useEffect(() => {
+    const a = new Audio(music);
+    a.loop = true;
+    a.preload = 'auto';
+    a.volume = 0.55;
+    audio.current = a;
+    return () => {
+      a.pause();
+      a.src = '';
+      audio.current = null;
+    };
+  }, []);
 
   const load = () => {
     setErr(false);
@@ -104,6 +121,7 @@ export default function Invitation({ token }) {
 
   const openEnvelope = () => {
     if (phase !== 'closed') return;
+    audio.current?.play().catch(() => {});
     setPhase('opening');
     setTimeout(() => setPhase('open'), 1100);
   };
