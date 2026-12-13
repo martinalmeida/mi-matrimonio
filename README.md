@@ -38,6 +38,24 @@ Sube el repo a GitHub, impórtalo en Vercel (detecta Vite solo) y agrega las var
 - `/i/<token>` invitación de cada invitado
 - `/admin` panel con PIN: invitados, enlaces por WhatsApp, moderación de fotos y mensajes
 
+## Vercel + integración de Supabase
+
+La integración de Supabase crea variables con otros nombres (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `NEXT_PUBLIC_*`), pero Vite solo inyecta en el navegador las que empiezan por `VITE_`. Hay que **añadirlas a mano** en Settings > Environment Variables (Production y Preview):
+
+```
+VITE_SUPABASE_URL      = https://<ref>.supabase.co
+VITE_SUPABASE_ANON_KEY = <llave anon / publishable>
+ADMIN_PIN              = <4 dígitos>
+SESSION_SECRET         = <openssl rand -base64 32>
+```
+
+`SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` ya las pone la integración. Después hay que **Redeploy** sin caché: cambiar una `VITE_*` no afecta builds existentes.
+
+Dos síntomas típicos:
+- Pantalla en blanco con `Uncaught Error: supabaseUrl is required` → faltan las `VITE_*` o no se redesplegó.
+- `/api/admin` con `500 Servidor sin configurar` → falta `ADMIN_PIN`, `SESSION_SECRET` o la service role key.
+- `404 /rest/v1/...` con `PGRST205` → no se ejecutó `supabase/schema.sql` en ese proyecto.
+
 ## Seguridad en pocas palabras
 - Los invitados nunca leen la tabla de invitados: solo llaman funciones que reciben su token.
 - Solo invitados **confirmados** pueden subir fotos y solo a su propia carpeta; máximo 5 MB, solo imágenes.
