@@ -98,6 +98,7 @@ export default function Invitation({ token }) {
         <p class="small">Te invitamos a nuestra boda</p>
         <h1><span>{E.novios[0]}</span><em>y</em><span>{E.novios[1]}</span></h1>
         <p class="date">{E.fechaTexto}</p>
+        <p class="lead">{E.mensaje}</p>
         <p class="muted">{g.name}, reservamos {g.seats === 1 ? 'un lugar' : `${g.seats} lugares`} para ti.</p>
         <Place p={E.ceremonia} />
         <Place p={E.recepcion} />

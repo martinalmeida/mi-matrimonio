@@ -3,6 +3,7 @@ export const EVENT = {
   novios: ['César', 'Jackeline'],
   fechaTexto: 'Sábado 2 de enero de 2027',
   frase: 'Queremos celebrar este día contigo y que lo cuentes con tus propias fotos.',
+  mensaje: 'Después de tantos años juntos, hemos decidido bendecir esta unión.',
   ceremonia: {
     titulo: 'Ceremonia',
     hora: '10:00 a. m.',
