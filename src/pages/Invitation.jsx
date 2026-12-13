@@ -151,7 +151,7 @@ export default function Invitation({ token }) {
           <h3>Programa</h3>
           <ul class="tl">{E.actividades.map((a) => <li key={a.hora + a.texto}><b>{a.hora}</b><span>{a.texto}</span></li>)}</ul>
         </section>
-        <section class="block"><h3>Vestimenta</h3><p class="muted">{E.vestimenta}</p></section>
+        <section class="block"><h3>Lluvia de sobres</h3><p class="muted small">{E.regalos}</p></section>
       </section>
 
       <Rsvp token={token} guest={g} onDone={(status, companion) => setG({ ...g, status, companion_name: companion ? companion.name : null, companion_relation: companion ? companion.relation : null })} />

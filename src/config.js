@@ -22,5 +22,5 @@ export const EVENT = {
     { hora: '10:00 a. m.', texto: 'Ceremonia en la capilla' },
     { hora: '12:30 p. m.', texto: 'Recepción en La Troja' },
   ],
-  vestimenta: 'Elegante',
+  regalos: 'Tu presencia es nuestro mejor regalo. Si quieres tener un detalle con nosotros, lo recibimos en lluvia de sobres.',
 };

@@ -4,7 +4,7 @@ Invitaciones individuales + álbum público donde los invitados son los fotógra
 Preact + Vite en el front, Supabase (base de datos, Storage y Realtime) y una función serverless de Vercel para el panel de administración.
 
 ## 1. Personaliza
-Edita `src/config.js` con los nombres, fecha, lugares, programa y vestimenta. También cambia el `<title>` en `index.html`.
+Edita `src/config.js` con los nombres, fecha, lugares, programa y la nota de regalos. También cambia el `<title>` en `index.html`.
 
 ## 2. Supabase
 1. Crea un proyecto en https://supabase.com.
