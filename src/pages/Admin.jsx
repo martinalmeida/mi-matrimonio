@@ -51,7 +51,7 @@ const typePhone = (v) => {
 const prettyPhone = (v) => localPhone(v).replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3');
 
 function Guests() {
-  const empty = { name: '', phone: '', seats: 1 };
+  const empty = { name: '', phone: '' };
   const [rows, setRows] = useState([]);
   const [f, setF] = useState(empty);
   const [edit, setEdit] = useState(null);
@@ -77,11 +77,12 @@ function Guests() {
   const del = async (g) => { if (confirm(`¿Borrar a ${g.name} y sus fotos?`)) { await admin('delete_guest', { id: g.id }); load(); } };
 
   const yes = rows.filter((g) => g.status === 'confirmado');
+  const withCompanion = yes.filter((g) => g.companion_name);
   const stats = [
     ['Invitados', rows.length],
-    ['Lugares', rows.reduce((s, g) => s + g.seats, 0)],
     ['Confirmados', yes.length],
-    ['Personas confirmadas', yes.reduce((s, g) => s + g.seats, 0)],
+    ['Con acompañante', withCompanion.length],
+    ['Personas confirmadas', yes.length + withCompanion.length],
     ['Sin responder', rows.filter((g) => g.status === 'pendiente').length],
   ];
   const label = { pendiente: 'Sin responder', confirmado: 'Confirmó', no_asiste: 'No asiste' };
@@ -92,7 +93,6 @@ function Guests() {
       <form class="card form" onSubmit={save}>
         <div><label>Nombre</label><input value={f.name} onInput={(e) => setF({ ...f, name: e.target.value })} placeholder="Familia Gómez" required /></div>
         <div><label>WhatsApp</label><input value={localPhone(f.phone)} inputMode="tel" autoComplete="tel-national" pattern="[0-9]{10}" title="10 dígitos, sin el 57" onInput={(e) => setF({ ...f, phone: typePhone(e.target.value) })} placeholder="300 123 4567" /></div>
-        <div><label>Lugares</label><input type="number" min="1" max="10" value={f.seats} onInput={(e) => setF({ ...f, seats: e.target.value })} /></div>
         <div class="acts">
           <button class="btn" type="submit">{edit ? 'Guardar' : 'Agregar'}</button>
           {edit && <button class="btn ghost" type="button" onClick={() => { setEdit(null); setF(empty); }}>Cancelar</button>}
@@ -103,13 +103,13 @@ function Guests() {
         <div class="row" key={g.id}>
           <div>
             <strong>{g.name}</strong> <span class={'badge ' + g.status}>{label[g.status]}</span>
-            <div class="muted small-t">{g.seats} {g.seats === 1 ? 'lugar' : 'lugares'}{g.phone ? `, ${prettyPhone(g.phone)}` : ''}</div>
+            <div class="muted small-t">{g.companion_name ? `Con ${g.companion_name} (${g.companion_relation})` : 'Sin acompañante'}{g.phone ? `, ${prettyPhone(g.phone)}` : ''}</div>
           </div>
           <div class="acts">
             <a class="btn sm" href={wa(g)} target="_blank" rel="noopener">WhatsApp</a>
             <button class="btn ghost sm" onClick={() => copy(g)}>{copied === g.id ? 'Copiado' : 'Copiar enlace'}</button>
             <a class="btn ghost sm" href={url(g)} target="_blank" rel="noopener">Ver</a>
-            <button class="btn ghost sm" onClick={() => { setEdit(g.id); setF({ name: g.name, phone: localPhone(g.phone), seats: g.seats }); scrollTo(0, 0); }}>Editar</button>
+            <button class="btn ghost sm" onClick={() => { setEdit(g.id); setF({ name: g.name, phone: localPhone(g.phone) }); scrollTo(0, 0); }}>Editar</button>
             <button class="btn danger sm" onClick={() => del(g)}>Borrar</button>
           </div>
         </div>

@@ -78,7 +78,6 @@ export default async function handler(req, res) {
       const row = {
         name: String(g.name || '').trim().slice(0, 120),
         phone: String(g.phone || '').replace(/[^\d+]/g, '').slice(0, 20) || null,
-        seats: Math.min(10, Math.max(1, parseInt(g.seats, 10) || 1)),
       };
       if (!row.name) return res.status(400).json({ error: 'Falta el nombre' });
       const q = g.id
