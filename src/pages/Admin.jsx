@@ -33,6 +33,23 @@ function Login({ onOk }) {
   );
 }
 
+// WhatsApp colombiano: en el formulario se escriben solo los 10 dígitos; el 57 se agrega solo.
+const onlyDigits = (v) => String(v || '').replace(/\D/g, '');
+const waNumber = (v) => {
+  const d = onlyDigits(v);
+  return d.length === 10 ? `57${d}` : d;
+};
+const localPhone = (v) => {
+  const d = onlyDigits(v);
+  return d.length > 10 && d.startsWith('57') ? d.slice(2) : d;
+};
+const typePhone = (v) => {
+  let d = onlyDigits(v);
+  if (d.startsWith('57') && d.length > 10) d = d.slice(2);
+  return d.slice(0, 10);
+};
+const prettyPhone = (v) => localPhone(v).replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3');
+
 function Guests() {
   const empty = { name: '', phone: '', seats: 1 };
   const [rows, setRows] = useState([]);
@@ -46,7 +63,7 @@ function Guests() {
   const save = async (e) => {
     e.preventDefault();
     if (!f.name.trim()) return;
-    await admin('save_guest', { guest: { ...f, id: edit } });
+    await admin('save_guest', { guest: { ...f, phone: waNumber(f.phone), id: edit } });
     setF(empty);
     setEdit(null);
     load();
@@ -54,7 +71,7 @@ function Guests() {
   const url = (g) => `${location.origin}/i/${g.token}`;
   const wa = (g) => {
     const t = encodeURIComponent(`Hola ${g.name}, ${E.novios.join(' y ')} te invitan a su boda. Abre tu invitación personal aquí: ${url(g)}`);
-    return `https://wa.me/${(g.phone || '').replace(/\D/g, '')}?text=${t}`;
+    return `https://wa.me/${waNumber(g.phone)}?text=${t}`;
   };
   const copy = async (g) => { await navigator.clipboard.writeText(url(g)); setCopied(g.id); setTimeout(() => setCopied(null), 1500); };
   const del = async (g) => { if (confirm(`¿Borrar a ${g.name} y sus fotos?`)) { await admin('delete_guest', { id: g.id }); load(); } };
@@ -74,7 +91,7 @@ function Guests() {
       <div class="stats">{stats.map(([k, v]) => <div class="stat" key={k}><b>{v}</b>{k}</div>)}</div>
       <form class="card form" onSubmit={save}>
         <div><label>Nombre</label><input value={f.name} onInput={(e) => setF({ ...f, name: e.target.value })} placeholder="Familia Gómez" required /></div>
-        <div><label>WhatsApp (con indicativo)</label><input value={f.phone} inputMode="tel" onInput={(e) => setF({ ...f, phone: e.target.value })} placeholder="573001234567" /></div>
+        <div><label>WhatsApp</label><input value={localPhone(f.phone)} inputMode="tel" autoComplete="tel-national" pattern="[0-9]{10}" title="10 dígitos, sin el 57" onInput={(e) => setF({ ...f, phone: typePhone(e.target.value) })} placeholder="300 123 4567" /></div>
         <div><label>Lugares</label><input type="number" min="1" max="10" value={f.seats} onInput={(e) => setF({ ...f, seats: e.target.value })} /></div>
         <div class="acts">
           <button class="btn" type="submit">{edit ? 'Guardar' : 'Agregar'}</button>
@@ -86,13 +103,13 @@ function Guests() {
         <div class="row" key={g.id}>
           <div>
             <strong>{g.name}</strong> <span class={'badge ' + g.status}>{label[g.status]}</span>
-            <div class="muted small-t">{g.seats} {g.seats === 1 ? 'lugar' : 'lugares'}{g.phone ? `, ${g.phone}` : ''}</div>
+            <div class="muted small-t">{g.seats} {g.seats === 1 ? 'lugar' : 'lugares'}{g.phone ? `, ${prettyPhone(g.phone)}` : ''}</div>
           </div>
           <div class="acts">
             <a class="btn sm" href={wa(g)} target="_blank" rel="noopener">WhatsApp</a>
             <button class="btn ghost sm" onClick={() => copy(g)}>{copied === g.id ? 'Copiado' : 'Copiar enlace'}</button>
             <a class="btn ghost sm" href={url(g)} target="_blank" rel="noopener">Ver</a>
-            <button class="btn ghost sm" onClick={() => { setEdit(g.id); setF({ name: g.name, phone: g.phone || '', seats: g.seats }); scrollTo(0, 0); }}>Editar</button>
+            <button class="btn ghost sm" onClick={() => { setEdit(g.id); setF({ name: g.name, phone: localPhone(g.phone), seats: g.seats }); scrollTo(0, 0); }}>Editar</button>
             <button class="btn danger sm" onClick={() => del(g)}>Borrar</button>
           </div>
         </div>
