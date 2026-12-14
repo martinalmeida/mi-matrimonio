@@ -73,6 +73,11 @@ h1 em{display:block;font-size:1.3rem;color:var(--brass);margin:2px 0;font-style:
 
 /* album */
 .hero{text-align:center;padding:52px 0 30px}
+.hero-names{position:relative;display:inline-flex;justify-content:center}
+.album-flower{position:absolute;top:50%;left:calc(-1 * clamp(64px,20vw,110px) - 12px);
+  width:clamp(64px,20vw,110px);height:clamp(64px,20vw,110px);pointer-events:none;opacity:.9;
+  background:var(--flower) center/contain no-repeat;transform:translateY(-50%) rotate(-60deg);
+  filter:drop-shadow(0 5px 10px rgba(120,88,82,.12))}
 .masonry{columns:2;column-gap:12px}
 @media(min-width:720px){.masonry{columns:3;column-gap:16px}}
 .print{break-inside:avoid;margin:0 0 14px;background:var(--paper);padding:7px 7px 4px;border:1px solid #F2E8E3;border-radius:3px;box-shadow:0 1px 2px rgba(120,88,82,.1),0 8px 20px rgba(120,88,82,.07);cursor:zoom-in}

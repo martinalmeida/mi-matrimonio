@@ -97,11 +97,14 @@ export default function Album() {
     <div class="wrap album">
       <header class="hero">
         <p class="small">{E.fechaTexto}</p>
-        <h1>
-          <span>{E.novios[0]}</span>
-          <em>y</em>
-          <span>{E.novios[1]}</span>
-        </h1>
+        <div class="hero-names">
+          <span class="album-flower" aria-hidden="true" />
+          <h1>
+            <span>{E.novios[0]}</span>
+            <em>y</em>
+            <span>{E.novios[1]}</span>
+          </h1>
+        </div>
         <p class="lead">{E.frase}</p>
       </header>
 
