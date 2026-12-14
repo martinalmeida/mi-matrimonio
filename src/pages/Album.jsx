@@ -2,7 +2,9 @@ import { useEffect, useState } from 'preact/hooks';
 import { supabase, photoUrl } from '../lib/supabase.js';
 import { EVENT as E } from '../config.js';
 import { link } from '../lib/nav.js';
-import { CamIcon } from '../components/icons.jsx';
+import {
+  CamIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, XIcon,
+} from '../components/icons.jsx';
 
 const PAGE = 48;
 
@@ -98,29 +100,63 @@ export default function Album() {
       <header class="hero">
         <p class="small">{E.fechaTexto}</p>
         <div class="hero-names">
-          <span class="album-flower" aria-hidden="true" />
           <h1>
             <span>{E.novios[0]}</span>
             <em>y</em>
             <span>{E.novios[1]}</span>
           </h1>
+          <span class="album-flower" aria-hidden="true" />
         </div>
         <p class="lead">{E.frase}</p>
       </header>
 
+      {!ready && (
+        <div class="masonry sk" aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5].map((i) => <div class="sk-item" key={i} />)}
+        </div>
+      )}
+
       {ready && photos.length === 0 && (
-        <p class="empty">Aún no hay fotos. Cuando los invitados confirmen, sus fotos aparecerán aquí al instante.</p>
+        <div class="empty-state">
+          <span class="empty-icon"><CamIcon size={26} /></span>
+          <h3>El álbum espera su primera foto</h3>
+          <p class="muted">Comparte los momentos que captures el día de la boda. Aparecerán aquí al instante.</p>
+          {token && (
+            <a class="btn" href={`/i/${token}`} onClick={link(`/i/${token}`)}><CamIcon size={18} /> Tomar la primera foto</a>
+          )}
+        </div>
+      )}
+
+      {ready && photos.length > 0 && (
+        <p class="album-count" aria-live="polite">{photos.length} {photos.length === 1 ? 'recuerdo' : 'recuerdos'}</p>
       )}
 
       <div class="masonry">
         {photos.map((p) => (
-          <figure class="print" key={p.id} onClick={() => setOpenId(p.id)}>
+          <figure
+            class="print"
+            key={p.id}
+            role="button"
+            tabIndex={0}
+            aria-label={`Ampliar foto de ${p.author}`}
+            onClick={() => setOpenId(p.id)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setOpenId(p.id);
+              }
+            }}
+          >
             <img src={photoUrl(p.path)} alt={`Foto de ${p.author}`} loading="lazy" decoding="async" />
-            <figcaption>{p.author}</figcaption>
+            <figcaption title={p.author}>{p.author}</figcaption>
           </figure>
         ))}
       </div>
-      {more && <div class="center"><button class="btn ghost" onClick={() => load(photos.length)}>Ver más fotos</button></div>}
+      {more && (
+        <div class="center">
+          <button class="btn ghost" onClick={() => load(photos.length)}><ChevronDownIcon size={17} /> Ver más fotos</button>
+        </div>
+      )}
 
       {msgs.length > 0 && (
         <section>
@@ -137,12 +173,15 @@ export default function Album() {
       )}
 
       {token && (
-        <a class="btn fab" href={`/i/${token}`} onClick={link(`/i/${token}`)}><CamIcon /> Tomar foto</a>
+        <a class="btn fab" href={`/i/${token}`} onClick={link(`/i/${token}`)}><CamIcon size={18} /> Tomar foto</a>
       )}
 
       {photo && (
         <div
           class="lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Foto ampliada"
           onClick={() => setOpenId(null)}
           onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
           onTouchEnd={(e) => {
@@ -152,19 +191,19 @@ export default function Album() {
             if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
           }}
         >
-          <button class="lb-x" onClick={() => setOpenId(null)} aria-label="Cerrar">×</button>
+          <button class="lb-x" onClick={() => setOpenId(null)} aria-label="Cerrar"><XIcon size={22} /></button>
           {photos.length > 1 && (
-            <button class="lb-arrow prev" onClick={(e) => { e.stopPropagation(); step(-1); }} aria-label="Foto anterior">‹</button>
+            <button class="lb-arrow prev" onClick={(e) => { e.stopPropagation(); step(-1); }} aria-label="Foto anterior"><ChevronLeftIcon size={24} /></button>
           )}
           <figure class="lb-fig" onClick={(e) => e.stopPropagation()}>
             <img src={photoUrl(photo.path)} alt={`Foto de ${photo.author}`} />
             <figcaption>
               <span>{photo.author}</span>
-              <button class="btn ghost sm lb-dl" onClick={() => savePhoto(photo)}>Descargar</button>
+              <button class="btn ghost sm lb-dl" onClick={() => savePhoto(photo)}><DownloadIcon size={16} /> Descargar</button>
             </figcaption>
           </figure>
           {photos.length > 1 && (
-            <button class="lb-arrow next" onClick={(e) => { e.stopPropagation(); step(1); }} aria-label="Foto siguiente">›</button>
+            <button class="lb-arrow next" onClick={(e) => { e.stopPropagation(); step(1); }} aria-label="Foto siguiente"><ChevronRightIcon size={24} /></button>
           )}
           {photos.length > 1 && <p class="lb-count">{openIdx + 1} / {photos.length}</p>}
         </div>

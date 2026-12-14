@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase.js';
 import { EVENT as E } from '../config.js';
 import Camera from '../components/Camera.jsx';
 import { link } from '../lib/nav.js';
-import { CamIcon } from '../components/icons.jsx';
+import { ArrowRightIcon, CamIcon, CheckIcon, MusicIcon, RefreshIcon, VolumeOffIcon, XIcon } from '../components/icons.jsx';
 import music from '../assets/music/dios-bendiga-nuestro-amor.mp3';
 
 const initials = E.novios.map((n) => n[0]).join('');
@@ -50,8 +50,8 @@ function Rsvp({ token, guest, onDone }) {
     <section class="card rsvp">
       <h3>{guest.status === 'pendiente' ? '¿Nos acompañas?' : 'Tu respuesta'}</h3>
       <div class="choice">
-        <button class={att === true ? 'on' : ''} onClick={() => setAtt(true)}>Sí, ahí estaré</button>
-        <button class={att === false ? 'on' : ''} onClick={() => setAtt(false)}>No podré asistir</button>
+        <button class={att === true ? 'on' : ''} onClick={() => setAtt(true)}><CheckIcon size={17} />Sí, ahí estaré</button>
+        <button class={att === false ? 'on' : ''} onClick={() => setAtt(false)}><XIcon size={17} />No podré asistir</button>
       </div>
       {att === true && (
         <div class="companion">
@@ -74,8 +74,8 @@ function Rsvp({ token, guest, onDone }) {
       <textarea id="msg" maxLength={500} value={msg} onInput={(e) => setMsg(e.target.value)} placeholder={`Escribe unas palabras para ${E.novios.join(' y ')}`} />
       {err && <p class="err">{err}</p>}
       <div class="center top-gap">
-        <button class="btn" onClick={send} disabled={att === null || busy}>
-          {busy ? 'Enviando…' : guest.status === 'pendiente' ? 'Confirmar asistencia' : 'Actualizar respuesta'}
+        <button class="btn" onClick={send} disabled={att === null || busy} aria-busy={busy}>
+          {busy ? 'Enviando…' : <><CheckIcon size={16} />{guest.status === 'pendiente' ? 'Confirmar asistencia' : 'Actualizar respuesta'}</>}
         </button>
       </div>
     </section>
@@ -90,6 +90,7 @@ export default function Invitation({ token }) {
   const [cam, setCam] = useState(false);
   const [shots, setShots] = useState(0);
   const audio = useRef(null);
+  const [musicOn, setMusicOn] = useState(false);
 
   // La música se prepara al abrir la invitación y arranca con el toque del sobre
   // (ese gesto es lo que permite el autoplay en móviles).
@@ -121,9 +122,20 @@ export default function Invitation({ token }) {
 
   const openEnvelope = () => {
     if (phase !== 'closed') return;
-    audio.current?.play().catch(() => {});
+    audio.current?.play().then(() => setMusicOn(true)).catch(() => {});
     setPhase('opening');
     setTimeout(() => setPhase('open'), 1100);
+  };
+
+  const toggleMusic = () => {
+    const a = audio.current;
+    if (!a) return;
+    if (musicOn) {
+      a.pause();
+      setMusicOn(false);
+    } else {
+      a.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false));
+    }
   };
 
   if (err) return (
@@ -131,7 +143,7 @@ export default function Invitation({ token }) {
       <div class="card center">
         <h2>No pudimos abrir tu invitación</h2>
         <p class="muted">Revisa tu conexión e inténtalo otra vez. Tu enlace sigue siendo válido.</p>
-        <button class="btn" onClick={load}>Reintentar</button>
+        <button class="btn" onClick={load}><RefreshIcon size={16} />Reintentar</button>
       </div>
     </div>
   );
@@ -179,12 +191,15 @@ export default function Invitation({ token }) {
         <section class="card center cam-card">
           <h3>Ahora eres nuestro fotógrafo</h3>
           <p class="muted">Toma fotos durante la boda. Las que guardes aparecen en el álbum de todos.</p>
-          <button class="btn" onClick={() => setCam(true)}><CamIcon /> Abrir cámara</button>
+          <button class="btn" onClick={() => setCam(true)}><CamIcon size={18} /> Abrir cámara</button>
           {shots > 0 && <p class="ok">{shots} {shots === 1 ? 'foto enviada' : 'fotos enviadas'} al álbum</p>}
         </section>
       )}
       {g.status === 'no_asiste' && <p class="center muted">Gracias por avisarnos. Aun así, puedes ver el álbum.</p>}
-      <p class="center"><a class="link" href="/" onClick={link('/')}>Ver el álbum</a></p>
+      <p class="center"><a class="link link-icon" href="/" onClick={link('/')}>Ver el álbum <ArrowRightIcon size={15} /></a></p>
+      <button class={'music' + (musicOn ? '' : ' off')} onClick={toggleMusic} aria-label={musicOn ? 'Silenciar música' : 'Activar música'} title={musicOn ? 'Silenciar música' : 'Activar música'}>
+        {musicOn ? <MusicIcon size={18} /> : <VolumeOffIcon size={18} />}
+      </button>
 
       {cam && <Camera guest={g} token={token} onClose={() => setCam(false)} onSaved={() => setShots((n) => n + 1)} />}
     </div>

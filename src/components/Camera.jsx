@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { supabase } from '../lib/supabase.js';
 import { compress } from '../lib/image.js';
-import { FlipIcon } from './icons.jsx';
+import { CamIcon, FlipIcon, SaveIcon, TrashIcon, XIcon } from './icons.jsx';
 
 const inApp = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -122,7 +122,7 @@ export default function Camera({ guest, token, onClose, onSaved }) {
   return (
     <div class="cam">
       <div class="top">
-        <button class="round" onClick={onClose} aria-label="Cerrar cámara">✕</button>
+        <button class="round" onClick={onClose} aria-label="Cerrar cámara"><XIcon size={20} /></button>
         {sent > 0 && <span class="sent">{sent} {sent === 1 ? 'foto enviada' : 'fotos enviadas'}</span>}
       </div>
 
@@ -140,7 +140,7 @@ export default function Camera({ guest, token, onClose, onSaved }) {
                 ? 'Estás dentro de otra app. Abre este enlace en Safari o Chrome para usar la cámara.'
                 : 'Tu navegador no dejó acceder a la cámara. Puedes usar la cámara del teléfono.'}
           </p>
-          <button class="btn" onClick={() => file.current.click()}>Usar la cámara del teléfono</button>
+          <button class="btn" onClick={() => file.current.click()}><CamIcon size={18} /> Usar la cámara del teléfono</button>
         </div>
       )}
       <input ref={file} type="file" accept="image/*" capture="environment" hidden onChange={pick} />
@@ -151,8 +151,8 @@ export default function Camera({ guest, token, onClose, onSaved }) {
       <div class="bar">
         {shot ? (
           <>
-            <button class="btn ghost light" onClick={discard} disabled={busy}>Borrar</button>
-            <button class="btn" onClick={save} disabled={busy}>{busy ? 'Enviando…' : 'Guardar en el álbum'}</button>
+            <button class="btn ghost light" onClick={discard} disabled={busy}><TrashIcon size={16} /> Borrar</button>
+            <button class="btn" onClick={save} disabled={busy} aria-busy={busy}>{busy ? 'Enviando…' : <><SaveIcon size={16} /> Guardar en el álbum</>}</button>
           </>
         ) : (
           <>
