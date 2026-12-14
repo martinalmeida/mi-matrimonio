@@ -209,9 +209,8 @@ function Guests() {
           <label for="g-relation">La invitación es para</label>
           <select id="g-relation" value={f.relation} onChange={(e) => setF({ ...f, relation: e.target.value })} disabled={busy}>
             <option value="">Solo/a</option>
-            <option value="esposa">Con esposa</option>
-            <option value="esposo">Con esposo</option>
-            <option value="familia">Con familia (hijos)</option>
+            <option value="esposa">Sra</option>
+            <option value="familia">Familia</option>
           </select>
         </div>
         <div class="acts">
@@ -252,7 +251,7 @@ function Guests() {
           <div class="row-main">
             <strong>{g.name}</strong> <span class={'badge ' + g.status}>{label[g.status]}</span>
             <div class="muted small-t">
-              {guestRelation(g) ? `Con ${RELATION_LABEL[guestRelation(g)]}` : 'Invitación individual'}
+              {guestRelation(g) ? `Acompañante: ${RELATION_LABEL[guestRelation(g)]}` : 'Invitación individual'}
               {g.phone ? ` · ${prettyPhone(g.phone)}` : ''}
             </div>
           </div>
