@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase.js';
 import { EVENT as E } from '../config.js';
 import Camera from '../components/Camera.jsx';
 import { link } from '../lib/nav.js';
-import { guestDisplayName } from '../lib/guests.js';
+import { baseName, guestDisplayName } from '../lib/guests.js';
 import { ArrowRightIcon, CamIcon, CheckIcon, MusicIcon, RefreshIcon, ShareIcon, VolumeOffIcon, XIcon } from '../components/icons.jsx';
 import music from '../assets/music/dios-bendiga-nuestro-amor.mp3';
 import flower from '../assets/images/elegant-arrangement-of-cream-rose-and-golden-wedding-rings-on-transparent-setting-png.webp';
@@ -122,7 +122,9 @@ export default function Invitation({ token }) {
         blob = await renderCard();
         cardBlob.current = blob;
       }
-      const filename = `invitacion-${slug(g.name) || 'boda'}.png`;
+      // La imagen no incluye datos del invitado, así que el nombre del archivo
+      // tampoco lleva el acompañante (así se puede reenviar sin confusión).
+      const filename = `invitacion-${slug(baseName(g.name)) || 'boda'}.png`;
       const file = new File([blob], filename, { type: 'image/png' });
       const text = `Te comparto la invitación de ${E.novios.join(' y ')}.`;
       let canShareFiles = false;

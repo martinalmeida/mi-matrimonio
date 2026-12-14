@@ -145,7 +145,8 @@ function Guests() {
   const save = async (e) => {
     e.preventDefault();
     if (!f.name.trim()) return;
-    if (!baseName(f.name)) return setActionErr('Escribe el nombre del invitado.');
+    // Evita guardar "& esposa" sin nombre base (p. ej. si escriben "y sra.").
+    if (!baseName(composeGuestName(f.name, f.relation))) return setActionErr('Escribe el nombre del invitado.');
     await act(async () => {
       const name = composeGuestName(f.name, f.relation);
       await admin('save_guest', {

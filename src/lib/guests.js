@@ -3,7 +3,7 @@
 export const RELATION_LABEL = { esposa: 'esposa', esposo: 'esposo', familia: 'familiares' };
 const SUFFIX = /\s*&\s*(esposa|esposo|familia(?:res)?)\s*$/i;
 // Nombres antiguos como "Cesar Tavera y sra." se limpian al elegir acompañante.
-const LEGACY = /\s+y\s+(sra\.?|señora|esposa|esposo|familia(?:res)?)\s*$/i;
+const LEGACY = /(?:^|\s)y\s+(sra\.?|señora|esposa|esposo|familia(?:res)?)\s*$/i;
 
 export function baseName(name) {
   return String(name || '').replace(SUFFIX, '').trim();
