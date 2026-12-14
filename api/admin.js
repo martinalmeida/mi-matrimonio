@@ -86,6 +86,7 @@ export default async function handler(req, res) {
       const row = {
         name: String(g.name || '').trim().slice(0, 120),
         phone: String(g.phone || '').replace(/[^\d+]/g, '').slice(0, 20) || null,
+        companion_relation: ['esposa', 'esposo', 'familia'].includes(g.companion_relation) ? g.companion_relation : null,
       };
       if (!row.name) return res.status(400).json({ error: 'Falta el nombre' });
       const q = g.id

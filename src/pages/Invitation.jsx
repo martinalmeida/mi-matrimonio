@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase.js';
 import { EVENT as E } from '../config.js';
 import Camera from '../components/Camera.jsx';
 import { link } from '../lib/nav.js';
+import { guestDisplayName } from '../lib/guests.js';
 import { ArrowRightIcon, CamIcon, CheckIcon, MusicIcon, RefreshIcon, ShareIcon, VolumeOffIcon, XIcon } from '../components/icons.jsx';
 import music from '../assets/music/dios-bendiga-nuestro-amor.mp3';
 import flower from '../assets/images/elegant-arrangement-of-cream-rose-and-golden-wedding-rings-on-transparent-setting-png.webp';
@@ -31,12 +32,8 @@ function Place({ p }) {
   );
 }
 
-const COMPANION = { esposa: 'esposa', esposo: 'esposo', familia: 'familiar' };
-
 function Rsvp({ token, guest, onDone }) {
   const [att, setAtt] = useState(guest.status === 'confirmado' ? true : guest.status === 'no_asiste' ? false : null);
-  const [rel, setRel] = useState(guest.companion_relation || '');
-  const [plus, setPlus] = useState(guest.companion_name || '');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -44,8 +41,6 @@ function Rsvp({ token, guest, onDone }) {
 
   const send = async () => {
     if (att === null || busy) return;
-    const withCompanion = att && rel !== '';
-    if (withCompanion && !plus.trim()) return setErr('Escribe el nombre de tu acompañante.');
     setBusy(true);
     setErr('');
     setSaved(false);
@@ -53,41 +48,22 @@ function Rsvp({ token, guest, onDone }) {
       p_token: token,
       p_attending: att,
       p_message: msg,
-      p_companion_name: withCompanion ? plus.trim() : null,
-      p_companion_relation: withCompanion ? rel : null,
     });
     setBusy(false);
     if (error) setErr('No pudimos guardar tu respuesta. Inténtalo de nuevo.');
     else {
       setSaved(true);
-      onDone(att ? 'confirmado' : 'no_asiste', withCompanion ? { name: plus.trim(), relation: rel } : null);
+      onDone(att ? 'confirmado' : 'no_asiste');
     }
   };
 
   return (
     <section class="card rsvp">
-      <h3>{guest.status === 'pendiente' ? '¿Nos acompañas?' : 'Tu respuesta'}</h3>
+      <h3>Confirma tu asistencia</h3>
       <div class="choice">
-        <button type="button" class={att === true ? 'on' : ''} aria-pressed={att === true} disabled={busy} onClick={() => { setAtt(true); setSaved(false); setErr(''); }}><CheckIcon size={17} />Sí, ahí estaré</button>
-        <button type="button" class={att === false ? 'on' : ''} aria-pressed={att === false} disabled={busy} onClick={() => { setAtt(false); setSaved(false); setErr(''); }}><XIcon size={17} />No podré asistir</button>
+        <button type="button" class={att === true ? 'on' : ''} aria-pressed={att === true} disabled={busy} onClick={() => { setAtt(true); setSaved(false); setErr(''); }}><CheckIcon size={17} />Sí</button>
+        <button type="button" class={att === false ? 'on' : ''} aria-pressed={att === false} disabled={busy} onClick={() => { setAtt(false); setSaved(false); setErr(''); }}><XIcon size={17} />No</button>
       </div>
-      {att === true && (
-        <div class="companion">
-          <label for="rel">¿Vienes con acompañante? (opcional)</label>
-          <select id="rel" value={rel} disabled={busy} onChange={(e) => { setRel(e.target.value); setSaved(false); }}>
-            <option value="">Vengo solo/a</option>
-            <option value="esposa">Con mi esposa</option>
-            <option value="esposo">Con mi esposo</option>
-            <option value="familia">Con un familiar</option>
-          </select>
-          {rel !== '' && (
-            <>
-              <label for="plus">Nombre del acompañante</label>
-              <input id="plus" value={plus} maxLength={120} disabled={busy} onInput={(e) => { setPlus(e.target.value); setSaved(false); }} placeholder="Nombre y apellido" />
-            </>
-          )}
-        </div>
-      )}
       <label for="msg">Mensaje para los novios (opcional)</label>
       <textarea id="msg" maxLength={500} value={msg} disabled={busy} onInput={(e) => { setMsg(e.target.value); setSaved(false); }} placeholder={`Escribe unas palabras para ${E.novios.join(' y ')}`} />
       {err && <p class="err" role="alert">{err}</p>}
@@ -213,7 +189,7 @@ export default function Invitation({ token }) {
       }
     }, 900);
     return () => { dead = true; clearTimeout(t); };
-  }, [phase, g?.name, g?.companion_name, g?.companion_relation]);
+  }, [phase, g?.name]);
 
   const openEnvelope = () => {
     if (phase !== 'closed') return;
@@ -248,7 +224,7 @@ export default function Invitation({ token }) {
   if (phase !== 'open') {
     return (
       <div class="stage">
-        <p class="to">Para {g.name}</p>
+        <p class="to">Para: {guestDisplayName(g)}</p>
         <button class={'envelope' + (phase === 'opening' ? ' open' : '')} onClick={openEnvelope} aria-label="Abrir sobre">
           <span class="pocket" />
           <span class="flap" />
@@ -271,10 +247,7 @@ export default function Invitation({ token }) {
         <h1><span>{E.novios[0]}</span><em>y</em><span>{E.novios[1]}</span></h1>
         <p class="date">{E.fechaTexto}</p>
         <p class="lead">{E.mensaje}</p>
-        <p class="muted" data-no-capture>Invitación personal para {g.name}.</p>
-        {g.companion_name && (
-          <p class="ok" data-no-capture>Acompañante: {g.companion_name} ({COMPANION[g.companion_relation] || g.companion_relation})</p>
-        )}
+        <p class="muted" data-no-capture>Invitación personal para {guestDisplayName(g)}.</p>
         <Place p={E.ceremonia} />
         <Place p={E.recepcion} />
         <section class="block">
@@ -284,7 +257,7 @@ export default function Invitation({ token }) {
         <p class="regalos">{E.regalos}</p>
       </section>
 
-      <Rsvp token={token} guest={g} onDone={(status, companion) => setG({ ...g, status, companion_name: companion ? companion.name : null, companion_relation: companion ? companion.relation : null })} />
+      <Rsvp token={token} guest={g} onDone={(status) => setG({ ...g, status })} />
 
       {g.status === 'confirmado' && (
         <section class="card center cam-card">

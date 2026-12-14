@@ -65,6 +65,7 @@ create policy "ver fotos visibles" on public.photos for select to anon, authenti
 -- Cambia el tipo de retorno, hay que recrearlas.
 drop function if exists public.get_invitation(text);
 drop function if exists public.confirm_attendance(text, boolean, text);
+drop function if exists public.confirm_attendance(text, boolean, text, text, text);
 
 create function public.get_invitation(p_token text)
 returns table (id uuid, name text, status text, companion_name text, companion_relation text)
@@ -76,35 +77,19 @@ $$;
 create function public.confirm_attendance(
   p_token text,
   p_attending boolean,
-  p_message text,
-  p_companion_name text default null,
-  p_companion_relation text default null
+  p_message text
 ) returns void language plpgsql security definer set search_path = public as $$
 declare
   g public.guests;
-  v_name text;
-  v_rel text;
 begin
   select * into g from public.guests where token = p_token;
   if not found then raise exception 'invitacion_invalida'; end if;
 
-  v_rel := nullif(lower(trim(coalesce(p_companion_relation, ''))), '');
-  v_name := nullif(trim(coalesce(p_companion_name, '')), '');
-
-  -- El acompañante es opcional, pero si viene solo puede ser esposa, esposo o familia.
-  if p_attending and v_rel is not null then
-    if v_rel not in ('esposa', 'esposo', 'familia') then raise exception 'acompanante_invalido'; end if;
-    if v_name is null then raise exception 'acompanante_sin_nombre'; end if;
-  else
-    v_name := null;
-    v_rel := null;
-  end if;
-
+  -- El acompañante lo define el admin al crear la invitación, así que no se
+  -- toca aquí: el invitado solo confirma sí o no y deja un mensaje.
   update public.guests
      set status = case when p_attending then 'confirmado' else 'no_asiste' end,
-         confirmed_at = now(),
-         companion_name = v_name,
-         companion_relation = v_rel
+         confirmed_at = now()
    where id = g.id;
 
   if p_message is not null and length(trim(p_message)) > 0 then
@@ -130,7 +115,7 @@ begin
 end $$;
 
 grant execute on function public.get_invitation(text) to anon, authenticated;
-grant execute on function public.confirm_attendance(text, boolean, text, text, text) to anon, authenticated;
+grant execute on function public.confirm_attendance(text, boolean, text) to anon, authenticated;
 grant execute on function public.can_upload(text) to anon, authenticated;
 grant execute on function public.register_photo(text, text) to anon, authenticated;
 

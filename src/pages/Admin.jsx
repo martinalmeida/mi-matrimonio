@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { admin } from '../lib/api.js';
 import { photoUrl } from '../lib/supabase.js';
 import { EVENT as E } from '../config.js';
+import { RELATION_LABEL, baseName, composeGuestName, guestRelation } from '../lib/guests.js';
 import {
   CheckIcon, CopyIcon, EditIcon, EyeIcon, EyeOffIcon, ExternalIcon, ImagesIcon,
   LogOutIcon, MessageIcon, PlusIcon, RefreshIcon, SaveIcon, SearchIcon, TrashIcon, UsersIcon,
@@ -114,7 +115,7 @@ const prettyPhone = (v) => localPhone(v).replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 
 const norm = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 function Guests() {
-  const empty = { name: '', phone: '' };
+  const empty = { name: '', phone: '', relation: '' };
   const { rows, ready, error: loadError, load } = useAdminList('list_guests', 'guests');
   const [f, setF] = useState(empty);
   const [edit, setEdit] = useState(null);
@@ -145,7 +146,10 @@ function Guests() {
     e.preventDefault();
     if (!f.name.trim()) return;
     await act(async () => {
-      await admin('save_guest', { guest: { ...f, phone: waNumber(f.phone), id: edit } });
+      const name = composeGuestName(f.name, f.relation);
+      await admin('save_guest', {
+        guest: { name, phone: waNumber(f.phone), companion_relation: f.relation || null, id: edit },
+      });
       setF(empty);
       setEdit(null);
       await load();
@@ -173,7 +177,7 @@ function Guests() {
   };
 
   const yes = rows.filter((g) => g.status === 'confirmado');
-  const withCompanion = yes.filter((g) => g.companion_name);
+  const withCompanion = yes.filter((g) => guestRelation(g));
   const stats = [
     ['Invitados', rows.length],
     ['Confirmados', yes.length],
@@ -187,7 +191,7 @@ function Guests() {
   const digits = q.replace(/\D/g, '');
   const visible = query
     ? rows.filter((g) => {
-        const hay = norm([g.name, g.companion_name, g.phone, prettyPhone(g.phone)].filter(Boolean).join(' '));
+        const hay = norm([g.name, RELATION_LABEL[guestRelation(g)], g.phone, prettyPhone(g.phone)].filter(Boolean).join(' '));
         return hay.includes(query) || (digits.length >= 3 && onlyDigits(g.phone).includes(digits));
       })
     : rows;
@@ -199,6 +203,15 @@ function Guests() {
       <form class="card form" onSubmit={save}>
         <div><label for="g-name">Nombre</label><input id="g-name" value={f.name} onInput={(e) => setF({ ...f, name: e.target.value })} placeholder="Familia Gómez" required disabled={busy} /></div>
         <div><label for="g-phone">WhatsApp</label><input id="g-phone" value={localPhone(f.phone)} inputMode="tel" autoComplete="tel-national" pattern="[0-9]{10}" title="10 dígitos, sin el 57" onInput={(e) => setF({ ...f, phone: typePhone(e.target.value) })} placeholder="300 123 4567" disabled={busy} /></div>
+        <div>
+          <label for="g-relation">La invitación es para</label>
+          <select id="g-relation" value={f.relation} onChange={(e) => setF({ ...f, relation: e.target.value })} disabled={busy}>
+            <option value="">Solo/a</option>
+            <option value="esposa">Con esposa</option>
+            <option value="esposo">Con esposo</option>
+            <option value="familia">Con familia (hijos)</option>
+          </select>
+        </div>
         <div class="acts">
           <button class="btn" type="submit" disabled={busy}>{edit ? <SaveIcon size={16} /> : <PlusIcon size={16} />}{busy ? 'Guardando…' : edit ? 'Guardar' : 'Agregar'}</button>
           {edit && <button class="btn ghost" type="button" disabled={busy} onClick={() => { setEdit(null); setF(empty); }}><XIcon size={16} />Cancelar</button>}
@@ -236,7 +249,10 @@ function Guests() {
         <div class="row" key={g.id}>
           <div class="row-main">
             <strong>{g.name}</strong> <span class={'badge ' + g.status}>{label[g.status]}</span>
-            <div class="muted small-t">{g.companion_name ? `Con ${g.companion_name} (${g.companion_relation})` : 'Sin acompañante'}{g.phone ? `, ${prettyPhone(g.phone)}` : ''}</div>
+            <div class="muted small-t">
+              {guestRelation(g) ? `Con ${RELATION_LABEL[guestRelation(g)]}` : 'Invitación individual'}
+              {g.phone ? ` · ${prettyPhone(g.phone)}` : ''}
+            </div>
           </div>
           <div class="acts">
             {g.phone && <a class="btn sm" href={wa(g)} target="_blank" rel="noopener"><WhatsAppIcon size={16} />WhatsApp</a>}
@@ -245,7 +261,7 @@ function Guests() {
               {copied === g.id ? 'Copiado' : 'Copiar enlace'}
             </button>
             <a class="btn ghost sm" href={url(g)} target="_blank" rel="noopener"><ExternalIcon size={16} />Ver</a>
-            <button type="button" class="btn ghost sm" disabled={busy} onClick={() => { setEdit(g.id); setF({ name: g.name, phone: localPhone(g.phone) }); scrollTo(0, 0); }}><EditIcon size={16} />Editar</button>
+            <button type="button" class="btn ghost sm" disabled={busy} onClick={() => { setEdit(g.id); setF({ name: baseName(g.name), phone: localPhone(g.phone), relation: guestRelation(g) }); scrollTo(0, 0); }}><EditIcon size={16} />Editar</button>
             <button type="button" class="btn danger sm" disabled={busy} onClick={() => del(g)}><TrashIcon size={16} />Borrar</button>
           </div>
         </div>
