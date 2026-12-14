@@ -44,7 +44,7 @@ a{color:var(--green)}
 .muted{color:var(--muted)} .small{font-size:.9rem;color:var(--muted);margin:0}
 .names > .small,.hero > .small{text-transform:uppercase;letter-spacing:.18em;font-size:.74rem;font-weight:500;color:var(--brass-ink)}
 .small-t{font-size:.85rem;color:var(--muted)} .center{text-align:center} .top-gap{margin-top:14px}
-.regalos{font:italic 300 .95rem/1.65 var(--serif);color:var(--muted);max-width:36ch;margin:22px auto 0;text-align:center}
+.regalos{font:italic 300 .84rem/1.6 var(--serif);color:var(--muted);max-width:34ch;margin:22px auto 0;text-align:center}
 .wrap{max-width:1000px;margin:0 auto;padding:0 16px}
 .ok{color:var(--green)} .err{color:var(--wax)}
 .ok-line{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;font-size:.92rem}
@@ -192,8 +192,8 @@ h1 em{display:block;font-size:1.3rem;color:var(--brass);margin:2px 0;font-style:
 .block > h3{font:500 .74rem/1 var(--sans);text-transform:uppercase;letter-spacing:.2em;color:var(--brass-ink);margin-bottom:8px}
 .place{font:400 1.3rem var(--serif);margin:6px 0 0}
 .tl{list-style:none;padding:0;margin:12px 0 0;text-align:left}
-.tl li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:baseline;padding:11px 0;border-bottom:1px dashed var(--line)}
-.tl b{font-weight:500;color:var(--brass);font-variant-numeric:tabular-nums}
+.tl li{display:grid;grid-template-columns:minmax(84px,max-content) minmax(0,1fr);gap:16px;align-items:baseline;padding:11px 0;border-bottom:1px dashed var(--line)}
+.tl b{font-weight:500;color:var(--brass);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* La flor decora la esquina superior derecha de las tarjetas informativas; sus
    títulos necesitan aire para no montarse encima. Las tarjetas sin flor
    (.names, .rsvp y .cam-card) se excluyen para no descentrarlos. */
