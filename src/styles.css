@@ -115,7 +115,7 @@ h1 em{display:block;font-size:1.3rem;color:var(--brass);margin:2px 0;font-style:
   background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSdub25lJz48cGF0aCBkPSdNMCAwIEw1MCAxMDAgTDEwMCAwJyBmaWxsPSdub25lJyBzdHJva2U9JyNDOUE5NkEnIHN0cm9rZS13aWR0aD0nMScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyB2ZWN0b3ItZWZmZWN0PSdub24tc2NhbGluZy1zdHJva2UnLz48L3N2Zz4=");background-size:100% 100%;background-repeat:no-repeat;
   clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s ease,z-index 0s .4s;z-index:2}
 .envelope.open .flap{transform:rotateX(180deg);z-index:0}
-.envelope .env-flower{position:absolute;top:-18px;left:-18px;width:124px;height:124px;z-index:4;pointer-events:none;
+.envelope .env-flower{position:absolute;top:-34px;left:-34px;width:186px;height:186px;z-index:4;pointer-events:none;
   background:var(--flower) center/contain no-repeat;transform:rotate(-60deg);transform-origin:center;
   filter:drop-shadow(0 5px 9px rgba(120,88,82,.14));transition:opacity .25s}
 .envelope.open .env-flower{opacity:0}
