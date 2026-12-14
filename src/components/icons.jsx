@@ -189,3 +189,12 @@ export const ArrowRightIcon = ({ size = 18 }) => (
     <path d="M5 12h14M13 6l6 6-6 6" />
   </Svg>
 );
+
+export const ShareIcon = ({ size = 18 }) => (
+  <Svg size={size}>
+    <circle cx="18" cy="5" r="3" />
+    <circle cx="6" cy="12" r="3" />
+    <circle cx="18" cy="19" r="3" />
+    <path d="m8.6 10.7 6.8-4.1M8.6 13.3l6.8 4.1" />
+  </Svg>
+);

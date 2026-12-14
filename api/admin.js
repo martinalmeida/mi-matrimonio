@@ -25,6 +25,8 @@ const authed = (req) => {
 };
 const setCookie = (res, v, maxAge) =>
   res.setHeader('Set-Cookie', `adm=${v}; HttpOnly; Secure; SameSite=Strict; Path=/api; Max-Age=${maxAge}`);
+const isId = (v) => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const badId = (res) => res.status(400).json({ error: 'Id inválido' });
 
 async function removeFiles(paths) {
   if (paths.length) await db.storage.from('album').remove(paths);
@@ -80,6 +82,7 @@ export default async function handler(req, res) {
     }
     if (action === 'save_guest') {
       const g = b.guest || {};
+      if (g.id && !isId(g.id)) return badId(res);
       const row = {
         name: String(g.name || '').trim().slice(0, 120),
         phone: String(g.phone || '').replace(/[^\d+]/g, '').slice(0, 20) || null,
@@ -93,6 +96,7 @@ export default async function handler(req, res) {
       return res.json({ ok: true });
     }
     if (action === 'delete_guest') {
+      if (!isId(b.id)) return badId(res);
       const { data: files } = await db.storage.from('album').list(b.id, { limit: 1000 });
       await removeFiles((files || []).map((f) => `${b.id}/${f.name}`));
       const { error } = await db.from('guests').delete().eq('id', b.id);
@@ -107,11 +111,13 @@ export default async function handler(req, res) {
       return res.json({ photos: data });
     }
     if (action === 'toggle_photo') {
+      if (!isId(b.id)) return badId(res);
       const { error } = await db.from('photos').update({ hidden: !!b.hidden }).eq('id', b.id);
       if (error) throw error;
       return res.json({ ok: true });
     }
     if (action === 'delete_photo') {
+      if (!isId(b.id)) return badId(res);
       const { data } = await db.from('photos').select('path').eq('id', b.id).maybeSingle();
       if (data) await removeFiles([data.path]);
       const { error } = await db.from('photos').delete().eq('id', b.id);
@@ -126,11 +132,13 @@ export default async function handler(req, res) {
       return res.json({ messages: data });
     }
     if (action === 'toggle_message') {
+      if (!isId(b.id)) return badId(res);
       const { error } = await db.from('messages').update({ hidden: !!b.hidden }).eq('id', b.id);
       if (error) throw error;
       return res.json({ ok: true });
     }
     if (action === 'delete_message') {
+      if (!isId(b.id)) return badId(res);
       const { error } = await db.from('messages').delete().eq('id', b.id);
       if (error) throw error;
       return res.json({ ok: true });

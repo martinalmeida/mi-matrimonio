@@ -3,10 +3,23 @@ import { supabase } from '../lib/supabase.js';
 import { EVENT as E } from '../config.js';
 import Camera from '../components/Camera.jsx';
 import { link } from '../lib/nav.js';
-import { ArrowRightIcon, CamIcon, CheckIcon, MusicIcon, RefreshIcon, VolumeOffIcon, XIcon } from '../components/icons.jsx';
+import { ArrowRightIcon, CamIcon, CheckIcon, MusicIcon, RefreshIcon, ShareIcon, VolumeOffIcon, XIcon } from '../components/icons.jsx';
 import music from '../assets/music/dios-bendiga-nuestro-amor.mp3';
+import flower from '../assets/images/elegant-arrangement-of-cream-rose-and-golden-wedding-rings-on-transparent-setting-png.webp';
 
 const initials = E.novios.map((n) => n[0]).join('');
+const slug = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
+
+function downloadBlob(blob, filename) {
+  const href = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 5000);
+}
 
 function Place({ p }) {
   return (
@@ -27,13 +40,15 @@ function Rsvp({ token, guest, onDone }) {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [saved, setSaved] = useState(false);
 
   const send = async () => {
-    if (att === null) return;
+    if (att === null || busy) return;
     const withCompanion = att && rel !== '';
     if (withCompanion && !plus.trim()) return setErr('Escribe el nombre de tu acompañante.');
     setBusy(true);
     setErr('');
+    setSaved(false);
     const { error } = await supabase.rpc('confirm_attendance', {
       p_token: token,
       p_attending: att,
@@ -43,20 +58,23 @@ function Rsvp({ token, guest, onDone }) {
     });
     setBusy(false);
     if (error) setErr('No pudimos guardar tu respuesta. Inténtalo de nuevo.');
-    else onDone(att ? 'confirmado' : 'no_asiste', withCompanion ? { name: plus.trim(), relation: rel } : null);
+    else {
+      setSaved(true);
+      onDone(att ? 'confirmado' : 'no_asiste', withCompanion ? { name: plus.trim(), relation: rel } : null);
+    }
   };
 
   return (
     <section class="card rsvp">
       <h3>{guest.status === 'pendiente' ? '¿Nos acompañas?' : 'Tu respuesta'}</h3>
       <div class="choice">
-        <button class={att === true ? 'on' : ''} onClick={() => setAtt(true)}><CheckIcon size={17} />Sí, ahí estaré</button>
-        <button class={att === false ? 'on' : ''} onClick={() => setAtt(false)}><XIcon size={17} />No podré asistir</button>
+        <button type="button" class={att === true ? 'on' : ''} aria-pressed={att === true} disabled={busy} onClick={() => { setAtt(true); setSaved(false); setErr(''); }}><CheckIcon size={17} />Sí, ahí estaré</button>
+        <button type="button" class={att === false ? 'on' : ''} aria-pressed={att === false} disabled={busy} onClick={() => { setAtt(false); setSaved(false); setErr(''); }}><XIcon size={17} />No podré asistir</button>
       </div>
       {att === true && (
         <div class="companion">
           <label for="rel">¿Vienes con acompañante? (opcional)</label>
-          <select id="rel" value={rel} onChange={(e) => setRel(e.target.value)}>
+          <select id="rel" value={rel} disabled={busy} onChange={(e) => { setRel(e.target.value); setSaved(false); }}>
             <option value="">Vengo solo/a</option>
             <option value="esposa">Con mi esposa</option>
             <option value="esposo">Con mi esposo</option>
@@ -65,14 +83,15 @@ function Rsvp({ token, guest, onDone }) {
           {rel !== '' && (
             <>
               <label for="plus">Nombre del acompañante</label>
-              <input id="plus" value={plus} maxLength={120} onInput={(e) => setPlus(e.target.value)} placeholder="Nombre y apellido" />
+              <input id="plus" value={plus} maxLength={120} disabled={busy} onInput={(e) => { setPlus(e.target.value); setSaved(false); }} placeholder="Nombre y apellido" />
             </>
           )}
         </div>
       )}
       <label for="msg">Mensaje para los novios (opcional)</label>
-      <textarea id="msg" maxLength={500} value={msg} onInput={(e) => setMsg(e.target.value)} placeholder={`Escribe unas palabras para ${E.novios.join(' y ')}`} />
-      {err && <p class="err">{err}</p>}
+      <textarea id="msg" maxLength={500} value={msg} disabled={busy} onInput={(e) => { setMsg(e.target.value); setSaved(false); }} placeholder={`Escribe unas palabras para ${E.novios.join(' y ')}`} />
+      {err && <p class="err" role="alert">{err}</p>}
+      {saved && <p class="ok ok-line" role="status"><CheckIcon size={16} />Tu respuesta quedó guardada. ¡Gracias!</p>}
       <div class="center top-gap">
         <button class="btn" onClick={send} disabled={att === null || busy} aria-busy={busy}>
           {busy ? 'Enviando…' : <><CheckIcon size={16} />{guest.status === 'pendiente' ? 'Confirmar asistencia' : 'Actualizar respuesta'}</>}
@@ -91,6 +110,66 @@ export default function Invitation({ token }) {
   const [shots, setShots] = useState(0);
   const audio = useRef(null);
   const [musicOn, setMusicOn] = useState(false);
+  const cardRef = useRef(null);
+  const cardBlob = useRef(null);
+  const toastTimer = useRef(null);
+  const [shareBusy, setShareBusy] = useState(false);
+  const [toast, setToast] = useState('');
+
+  const showToast = (m) => {
+    setToast(m);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(''), 4200);
+  };
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  const renderCard = async () => {
+    const { toBlob } = await import('html-to-image');
+    const node = cardRef.current;
+    if (!node) throw new Error('Tarjeta no disponible');
+    const blob = await toBlob(node, {
+      pixelRatio: 2,
+      backgroundColor: '#F7F2EF',
+      cacheBust: true,
+      filter: (n) => !(n.nodeType === 1 && n.hasAttribute('data-no-capture')),
+    });
+    if (!blob) throw new Error('No se pudo crear la imagen');
+    return blob;
+  };
+
+  const shareCard = async () => {
+    if (shareBusy) return;
+    setShareBusy(true);
+    try {
+      let blob = cardBlob.current;
+      if (!blob) {
+        blob = await renderCard();
+        cardBlob.current = blob;
+      }
+      const filename = `invitacion-${slug(g.name) || 'boda'}.png`;
+      const file = new File([blob], filename, { type: 'image/png' });
+      const text = `Te comparto la invitación de ${E.novios.join(' y ')}.`;
+      let canShareFiles = false;
+      try { canShareFiles = !!navigator.canShare?.({ files: [file] }); } catch { /* sin soporte */ }
+      if (canShareFiles && navigator.share) {
+        try {
+          await navigator.share({ files: [file], title: `Invitación · ${E.novios.join(' y ')}`, text });
+          showToast('Imagen compartida.');
+        } catch (e) {
+          if (e?.name === 'AbortError') return;
+          downloadBlob(blob, filename);
+          showToast('Imagen descargada. Ya puedes enviarla por WhatsApp.');
+        }
+      } else {
+        downloadBlob(blob, filename);
+        showToast('Imagen descargada. Ya puedes enviarla por WhatsApp.');
+      }
+    } catch {
+      showToast('No pudimos crear la imagen. Inténtalo otra vez.');
+    } finally {
+      setShareBusy(false);
+    }
+  };
 
   // La música se prepara al abrir la invitación y arranca con el toque del sobre
   // (ese gesto es lo que permite el autoplay en móviles).
@@ -119,6 +198,22 @@ export default function Invitation({ token }) {
   };
 
   useEffect(load, [token]);
+
+  // Prepara la imagen de la invitación en segundo plano para que el botón comparta al instante.
+  useEffect(() => {
+    if (phase !== 'open' || !g) return;
+    cardBlob.current = null;
+    let dead = false;
+    const t = setTimeout(async () => {
+      try {
+        const b = await renderCard();
+        if (!dead) cardBlob.current = b;
+      } catch {
+        // Si falla, el botón vuelve a intentarlo cuando se toque.
+      }
+    }, 900);
+    return () => { dead = true; clearTimeout(t); };
+  }, [phase, g?.name, g?.companion_name, g?.companion_relation]);
 
   const openEnvelope = () => {
     if (phase !== 'closed') return;
@@ -167,14 +262,18 @@ export default function Invitation({ token }) {
 
   return (
     <div class="invite">
-      <section class="card names">
+      <section class="card names" ref={cardRef}>
+        <button type="button" class="share-card" data-no-capture onClick={shareCard} disabled={shareBusy} aria-busy={shareBusy} title="Compartir la invitación como imagen">
+          <ShareIcon size={16} /> {shareBusy ? 'Creando…' : 'Compartir'}
+        </button>
+        <img class="names-flower" src={flower} alt="" aria-hidden="true" />
         <p class="small">Te invitamos a nuestra boda</p>
         <h1><span>{E.novios[0]}</span><em>y</em><span>{E.novios[1]}</span></h1>
         <p class="date">{E.fechaTexto}</p>
         <p class="lead">{E.mensaje}</p>
-        <p class="muted">Invitación personal para {g.name}.</p>
+        <p class="muted" data-no-capture>Invitación personal para {g.name}.</p>
         {g.companion_name && (
-          <p class="ok">Acompañante: {g.companion_name} ({COMPANION[g.companion_relation] || g.companion_relation})</p>
+          <p class="ok" data-no-capture>Acompañante: {g.companion_name} ({COMPANION[g.companion_relation] || g.companion_relation})</p>
         )}
         <Place p={E.ceremonia} />
         <Place p={E.recepcion} />
@@ -197,9 +296,11 @@ export default function Invitation({ token }) {
       )}
       {g.status === 'no_asiste' && <p class="center muted">Gracias por avisarnos. Aun así, puedes ver el álbum.</p>}
       <p class="center"><a class="link link-icon" href="/" onClick={link('/')}>Ver el álbum <ArrowRightIcon size={15} /></a></p>
-      <button class={'music' + (musicOn ? '' : ' off')} onClick={toggleMusic} aria-label={musicOn ? 'Silenciar música' : 'Activar música'} title={musicOn ? 'Silenciar música' : 'Activar música'}>
+      <button type="button" class={'music' + (musicOn ? '' : ' off')} onClick={toggleMusic} aria-pressed={musicOn} aria-label={musicOn ? 'Silenciar música' : 'Activar música'} title={musicOn ? 'Silenciar música' : 'Activar música'}>
         {musicOn ? <MusicIcon size={18} /> : <VolumeOffIcon size={18} />}
       </button>
+
+      {toast && <p class="toast" role="status">{toast}</p>}
 
       {cam && <Camera guest={g} token={token} onClose={() => setCam(false)} onSaved={() => setShots((n) => n + 1)} />}
     </div>
