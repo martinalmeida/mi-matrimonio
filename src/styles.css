@@ -178,6 +178,7 @@ h1 em{display:block;font-size:1.3rem;color:var(--brass);margin:2px 0;font-style:
   .card > h2,.card > h3{padding-right:54px}
   .card.center > h2,.card.center > h3{padding-left:54px}
 }
+@media(max-width:520px){.cam-card h3{padding-right:54px;padding-left:54px}}
 .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
 .choice button{padding:14px 8px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,border-color .2s}
 .choice button:hover{border-color:var(--rose)}
