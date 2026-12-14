@@ -64,8 +64,9 @@ create policy "ver fotos visibles" on public.photos for select to anon, authenti
 -- ============ FUNCIONES (lo unico que el invitado puede hacer) ============
 -- Cambia el tipo de retorno, hay que recrearlas.
 drop function if exists public.get_invitation(text);
+-- Solo se elimina la versión antigua de 3 parámetros; la actual de 5 se
+-- reemplaza sin borrarla para no dejar una ventana sin función disponible.
 drop function if exists public.confirm_attendance(text, boolean, text);
-drop function if exists public.confirm_attendance(text, boolean, text, text, text);
 
 create function public.get_invitation(p_token text)
 returns table (id uuid, name text, status text, companion_name text, companion_relation text)
@@ -74,7 +75,7 @@ language sql security definer set search_path = public as $$
   from public.guests g where g.token = p_token;
 $$;
 
-create function public.confirm_attendance(
+create or replace function public.confirm_attendance(
   p_token text,
   p_attending boolean,
   p_message text,
