@@ -66,7 +66,7 @@ a{color:var(--green)}
   background:var(--flower) center/contain no-repeat;opacity:.78}
 .card.form::before{display:none}
 .card.names::before{display:none}
-.card.rsvp::before{display:none}
+.card.rsvp::before,.card.cam-card::before{display:none}
 .stage{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px}
 .narrow{max-width:360px}
 input,select,textarea{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
@@ -175,14 +175,15 @@ h1 em{display:block;font-size:1.3rem;color:var(--brass);margin:2px 0;font-style:
 .tl{list-style:none;padding:0;margin:12px 0 0;text-align:left}
 .tl li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:baseline;padding:9px 0;border-bottom:1px dashed var(--line)}
 .tl b{font-weight:500;color:var(--brass)}
-/* La flor decora la esquina superior derecha; los títulos de esas tarjetas
-   necesitan aire para no montarse encima. La tarjeta principal (.names) no
-   lleva flor detrás del título, así que se excluye para no descentrarlo. */
+/* La flor decora la esquina superior derecha de las tarjetas informativas; sus
+   títulos necesitan aire para no montarse encima. Las tarjetas sin flor
+   (.names, .rsvp y .cam-card) se excluyen para no descentrarlos. */
 @media(max-width:420px){
-  .card:not(.names) > h2,.card:not(.names) > h3{padding-right:54px}
-  .card.center > h2,.card.center > h3{padding-left:54px}
+  .card:not(.names):not(.rsvp):not(.cam-card) > h2,
+  .card:not(.names):not(.rsvp):not(.cam-card) > h3{padding-right:54px}
+  .card.center:not(.rsvp):not(.cam-card) > h2,
+  .card.center:not(.rsvp):not(.cam-card) > h3{padding-left:54px}
 }
-@media(max-width:520px){.cam-card > h3{padding-right:54px;padding-left:54px}}
 .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
 .choice button{padding:14px 8px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,border-color .2s}
 .choice button:hover{border-color:var(--rose)}
