@@ -77,7 +77,11 @@ $$;
 create function public.confirm_attendance(
   p_token text,
   p_attending boolean,
-  p_message text
+  p_message text,
+  -- Se conservan por compatibilidad con versiones anteriores del cliente,
+  -- pero el acompañante ahora lo define el admin y aquí no se modifica.
+  p_companion_name text default null,
+  p_companion_relation text default null
 ) returns void language plpgsql security definer set search_path = public as $$
 declare
   g public.guests;
@@ -85,8 +89,6 @@ begin
   select * into g from public.guests where token = p_token;
   if not found then raise exception 'invitacion_invalida'; end if;
 
-  -- El acompañante lo define el admin al crear la invitación, así que no se
-  -- toca aquí: el invitado solo confirma sí o no y deja un mensaje.
   update public.guests
      set status = case when p_attending then 'confirmado' else 'no_asiste' end,
          confirmed_at = now()
@@ -115,7 +117,7 @@ begin
 end $$;
 
 grant execute on function public.get_invitation(text) to anon, authenticated;
-grant execute on function public.confirm_attendance(text, boolean, text) to anon, authenticated;
+grant execute on function public.confirm_attendance(text, boolean, text, text, text) to anon, authenticated;
 grant execute on function public.can_upload(text) to anon, authenticated;
 grant execute on function public.register_photo(text, text) to anon, authenticated;
 
