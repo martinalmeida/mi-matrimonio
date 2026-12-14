@@ -84,7 +84,7 @@ export default async function handler(req, res) {
       const g = b.guest || {};
       if (g.id && !isId(g.id)) return badId(res);
       const row = {
-        name: String(g.name || '').trim().slice(0, 120),
+        name: String(g.name || '').trim().slice(0, 160),
         phone: String(g.phone || '').replace(/[^\d+]/g, '').slice(0, 20) || null,
         companion_relation: ['esposa', 'esposo', 'familia'].includes(g.companion_relation) ? g.companion_relation : null,
       };

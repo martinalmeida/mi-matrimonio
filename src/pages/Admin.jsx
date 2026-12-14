@@ -145,6 +145,7 @@ function Guests() {
   const save = async (e) => {
     e.preventDefault();
     if (!f.name.trim()) return;
+    if (!baseName(f.name)) return setActionErr('Escribe el nombre del invitado.');
     await act(async () => {
       const name = composeGuestName(f.name, f.relation);
       await admin('save_guest', {
@@ -201,7 +202,7 @@ function Guests() {
       <div class="stats" aria-busy={!ready}>{stats.map(([k, v]) => <div class="stat" key={k}><b>{v}</b>{k}</div>)}</div>
 
       <form class="card form" onSubmit={save}>
-        <div><label for="g-name">Nombre</label><input id="g-name" value={f.name} onInput={(e) => setF({ ...f, name: e.target.value })} placeholder="Familia Gómez" required disabled={busy} /></div>
+        <div><label for="g-name">Nombre</label><input id="g-name" value={f.name} maxLength={120} onInput={(e) => setF({ ...f, name: e.target.value })} placeholder="Familia Gómez" required disabled={busy} /></div>
         <div><label for="g-phone">WhatsApp</label><input id="g-phone" value={localPhone(f.phone)} inputMode="tel" autoComplete="tel-national" pattern="[0-9]{10}" title="10 dígitos, sin el 57" onInput={(e) => setF({ ...f, phone: typePhone(e.target.value) })} placeholder="300 123 4567" disabled={busy} /></div>
         <div>
           <label for="g-relation">La invitación es para</label>
