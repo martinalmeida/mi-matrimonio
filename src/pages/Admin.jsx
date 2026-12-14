@@ -311,7 +311,7 @@ function Photos() {
       {actionErr && <p class="err small-t" role="alert">{actionErr}</p>}
       <div class="thumbs">
         {rows.map((p) => (
-          <div class={'t' + (p.hidden ? ' off' : '')} key={p.id}>
+          <div class={'t' + (p.hidden ? ' is-hidden' : '')} key={p.id}>
             <img src={photoUrl(p.path)} alt={`Foto de ${p.author}`} loading="lazy" decoding="async" />
             <span class="small-t">{p.author}{p.hidden ? ' · Oculta' : ''}</span>
             <div class="acts">
@@ -364,7 +364,7 @@ function Msgs() {
       {notice && <p class="ok small-t" role="status">{notice}</p>}
       {actionErr && <p class="err small-t" role="alert">{actionErr}</p>}
       {rows.map((m) => (
-        <div class={'row' + (m.hidden ? ' off' : '')} key={m.id}>
+        <div class={'row' + (m.hidden ? ' is-hidden' : '')} key={m.id}>
           <div class="row-main"><strong>{m.author}</strong>{m.hidden && <span class="badge"> Oculto</span>}<p>{m.body}</p></div>
           <div class="acts">
             <button type="button" class="btn ghost sm" disabled={busy} onClick={() => toggle(m)}>{m.hidden ? <EyeIcon size={16} /> : <EyeOffIcon size={16} />}{m.hidden ? 'Mostrar' : 'Ocultar'}</button>
